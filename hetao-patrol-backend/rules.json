@@ -1,0 +1,46 @@
+{
+  "building": {
+    "name": "深圳河套学院教学科研综合楼",
+    "address": "深圳市福田区福保街道红棉道6号（示意配置）",
+    "floors": ["F1", "F2", "F3", "F4", "F5", "F6"]
+  },
+  "night_window": {
+    "start_hour": 22,
+    "end_hour": 6,
+    "note": "默认夜间限制时段 22:00 - 次日 06:00，支持演示时动态覆盖模拟时间"
+  },
+  "dedup_window_seconds": 300,
+  "robot_min_battery": 20,
+  "boundary_margin_norm": 0.04,
+  "quality_gate": {
+    "min_blur_var": 12.0,
+    "low_light_luma": 55.0,
+    "min_aux_std": 5.0
+  },
+  "zones": {
+    "F03-R02": {
+      "name": "F3 科研实验室 R02（限制区）",
+      "floor": "F3",
+      "camera_id": "C12-F3-R02",
+      "robot_waypoint": "WP-F3-R02-DOOR",
+      "polygon_norm": [
+        [0.18, 0.22],
+        [0.86, 0.22],
+        [0.86, 0.92],
+        [0.18, 0.92]
+      ]
+    },
+    "F04-LAB": {
+      "name": "F4 实验区走廊",
+      "floor": "F4",
+      "camera_id": "C18-F4-LAB",
+      "robot_waypoint": "WP-F4-CORRIDOR",
+      "polygon_norm": [
+        [0.20, 0.25],
+        [0.80, 0.25],
+        [0.80, 0.88],
+        [0.20, 0.88]
+      ]
+    }
+  }
+}

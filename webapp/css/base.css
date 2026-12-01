@@ -1,0 +1,225 @@
+/* =====================================================================
+   深圳河套学院（SLAI）智慧巡检指挥中心 — 基础设计系统
+   设计画布：1672 × 941，整体等比缩放
+   视觉风格：克制精准的建筑数字孪生指挥系统（深曜蓝基底 + 精细微线 + SLAI 紫红克制点缀）
+   ===================================================================== */
+:root{
+  --c-bg-0:#070d18;
+  --c-bg-1:#0b1524;
+  --c-surface:#0e1a2b;
+  --c-surface-2:#132338;
+  --c-surface-overlay:#101e31;
+  --c-border:rgba(120,162,208,.22);
+  --c-border-strong:rgba(138,186,232,.42);
+  --c-divider:rgba(116,158,202,.16);
+
+  --c-accent:#6cb8f0;
+  --c-accent-l:#a2d4fb;
+  --c-accent-bg:rgba(36,92,146,.32);
+  --c-slai:#c43b7f;
+  --c-slai-soft:rgba(196,59,127,.24);
+
+  --c-green:#48c78e;
+  --c-green-d:#13543a;
+  --c-yellow:#e9b75b;
+  --c-yellow-d:#6c4f17;
+  --c-red:#ef6978;
+  --c-red-d:#6d212e;
+
+  --c-text:#edf3fa;
+  --c-text-2:#aec0d4;
+  --c-text-3:#7c93ad;
+
+  --font-cn:"HarmonyOS Sans SC","Source Han Sans SC","Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+  --font-num:"Bahnschrift","DIN Alternate","Segoe UI","HarmonyOS Sans SC",sans-serif;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--c-bg-0);}
+body{
+  font-family:var(--font-cn);
+  color:var(--c-text);
+  -webkit-font-smoothing:antialiased;
+  user-select:none;
+}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer;}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--c-accent);outline-offset:2px;
+}
+ul{list-style:none;}
+h1,h2,h3{font-weight:600;}
+
+/* ---------------- 页面背景（克制深空建筑渐变，去除杂乱科技网格） ---------------- */
+#app-bg{
+  position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(1080px 420px at 50% -6%, rgba(36,88,144,.26), transparent 72%),
+    radial-gradient(640px 320px at 14% 0%, rgba(196,59,127,.07), transparent 70%),
+    linear-gradient(180deg,#091221 0%, #070d18 52%, #050a13 100%);
+}
+
+/* ---------------- 舞台 ---------------- */
+#stage{
+  position:absolute;left:50%;top:50%;
+  width:1672px;height:941px;
+  margin-left:-836px;margin-top:-470.5px;
+  transform-origin:center center;
+  z-index:1;
+}
+
+/* ---------------- 顶部三栏精确居中 ---------------- */
+.hd{
+  position:absolute;left:0;top:0;width:1672px;height:64px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 540px minmax(0,1fr);
+  align-items:center;
+  padding:0 14px;
+  background:linear-gradient(180deg, rgba(14,27,46,.96) 0%, rgba(9,18,32,.92) 100%);
+  border-bottom:1px solid var(--c-border);
+}
+.hd::after{
+  content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;pointer-events:none;
+  background:linear-gradient(90deg, rgba(196,59,127,.45) 0%, rgba(108,184,240,.32) 22%, rgba(154,212,252,.55) 50%, rgba(108,184,240,.28) 82%, transparent 100%);
+}
+
+.hd-left{
+  display:flex;align-items:center;gap:12px;min-width:0;
+}
+.logo-lockup{
+  height:38px;width:auto;max-width:248px;object-fit:contain;object-position:left center;display:block;
+}
+.hd-divider{
+  width:1px;height:26px;background:var(--c-border);flex:0 0 auto;
+}
+.hd-divider.slai-accent{
+  width:2px;height:24px;border-radius:1px;
+  background:linear-gradient(180deg, #d84b8f 0%, #9b2a66 100%);
+}
+.hd-campus-meta{
+  display:flex;flex-direction:column;gap:1px;min-width:0;
+}
+.hd-campus-meta span{
+  font-size:12px;font-weight:600;color:#d6e4f2;letter-spacing:.4px;white-space:nowrap;
+}
+.hd-campus-meta em{
+  font-style:normal;font-size:10.5px;color:var(--c-text-3);letter-spacing:.3px;white-space:nowrap;
+}
+
+.hd-title{
+  text-align:center;pointer-events:none;
+}
+.hd-title h1{
+  font-size:27px;font-weight:600;letter-spacing:2.4px;line-height:1.15;
+  color:#f2f7fd;
+}
+.hd-title p{
+  font-size:10.5px;letter-spacing:1.6px;color:var(--c-text-3);
+  margin-top:3px;text-transform:uppercase;font-weight:500;
+}
+
+.hd-right{
+  display:flex;align-items:center;justify-self:end;gap:10px;min-width:0;
+}
+.sys-pill,.agent-run{
+  display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;
+  border-radius:5px;font-size:12px;font-weight:500;white-space:nowrap;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.sys-pill{
+  border:1px solid rgba(72,199,142,.38);
+  background:rgba(16,56,42,.42);
+  color:#bff2da;
+}
+.sys-pill:hover{border-color:rgba(72,199,142,.72);background:rgba(20,74,54,.55);}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--c-green);}
+
+.agent-run{
+  border:1px solid rgba(108,184,240,.35);
+  background:rgba(20,52,86,.48);
+  color:#d3e9fb;
+}
+.agent-run:hover{border-color:rgba(140,204,252,.68);background:rgba(28,68,110,.62);color:#fff;}
+.spark{width:6px;height:6px;border-radius:1px;background:var(--c-accent);transform:rotate(45deg);}
+
+.weather{
+  display:flex;align-items:center;gap:6px;padding:0 4px;cursor:pointer;
+  border-radius:5px;transition:background .15s;
+}
+.weather:hover{background:rgba(255,255,255,.04);}
+.w-icon{width:30px;height:28px;flex:0 0 auto;}
+.w-txt{line-height:1.25;}
+.w-city{font-size:11.5px;color:var(--c-text-2);}
+.w-temp{font-family:var(--font-num);font-size:13.5px;font-weight:600;color:#fff;margin-left:4px;}
+.w-txt em{display:block;font-style:normal;font-size:10.5px;color:var(--c-text-3);white-space:nowrap;}
+
+.clock{
+  padding-left:10px;border-left:1px solid var(--c-divider);
+  font-variant-numeric:tabular-nums lining-nums;
+}
+.c-main{display:flex;align-items:baseline;gap:8px;white-space:nowrap;}
+.c-main span{font-family:var(--font-num);font-size:13px;color:var(--c-text-2);letter-spacing:.3px;}
+.c-main b{font-family:var(--font-num);font-size:15.5px;font-weight:600;color:#f1f7fd;letter-spacing:.5px;}
+.c-sub{display:flex;gap:10px;font-size:10.5px;color:var(--c-text-3);margin-top:1px;white-space:nowrap;}
+
+/* ---------------- 导航 ---------------- */
+.nav{
+  position:absolute;left:0;top:64px;width:1672px;height:44px;
+  display:flex;align-items:center;
+  padding:0 12px;gap:2px;
+  background:rgba(9,18,32,.86);
+  border-bottom:1px solid var(--c-divider);
+}
+.nav-item{
+  position:relative;height:36px;display:inline-flex;align-items:center;gap:7px;
+  padding:0 18px;border-radius:5px;font-size:13.5px;font-weight:500;color:var(--c-text-2);
+  letter-spacing:.4px;transition:background .15s,color .15s;white-space:nowrap;
+}
+.nav-item .ic{width:17px;height:17px;opacity:.88;}
+.nav-item:hover{color:#f0f7ff;background:rgba(108,184,240,.10);}
+.nav-item.active{
+  color:#ffffff;background:rgba(28,60,96,.62);
+}
+.nav-item.active::after{
+  content:"";position:absolute;left:12px;right:12px;bottom:-4px;height:2px;border-radius:1px;
+  background:var(--c-accent);
+}
+.nav-sep{width:1px;height:14px;background:var(--c-divider);margin:0 4px;}
+.nav-spacer{flex:1 1 auto;}
+.nav-badge{
+  margin-left:3px;padding:0 5px;height:16px;line-height:16px;border-radius:8px;
+  font-family:var(--font-num);font-size:10.5px;font-weight:600;
+  background:rgba(239,105,120,.22);border:1px solid rgba(239,105,120,.55);color:#ffb4bd;
+}
+.nav-actions{display:flex;align-items:center;gap:8px;}
+.demo-pill{
+  height:24px;padding:0 9px;border-radius:4px;font-size:11px;font-weight:500;
+  color:#d9c8d2;border:1px solid rgba(196,59,127,.42);background:rgba(196,59,127,.14);
+  display:inline-flex;align-items:center;gap:5px;transition:.15s;
+}
+.demo-pill:hover{border-color:rgba(216,84,148,.75);background:rgba(196,59,127,.22);color:#fff;}
+.demo-pill i{width:6px;height:6px;border-radius:50%;background:#d85094;}
+
+.icon-btn{
+  width:28px;height:28px;border-radius:5px;display:grid;place-items:center;
+  border:1px solid var(--c-border);background:var(--c-surface);color:var(--c-text-2);
+  transition:.15s;
+}
+.icon-btn:hover{border-color:var(--c-border-strong);background:var(--c-surface-2);color:#fff;}
+.icon-btn .ic{width:15px;height:15px;}
+
+/* ---------------- 图标通用 ---------------- */
+.ic{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;flex:0 0 auto;
+}
+.ic svg{width:100%;height:100%;display:block;overflow:visible;}
+.ic-18{width:18px;height:18px;}
+.ic-20{width:20px;height:20px;}
+.ic-26{width:22px;height:22px;}
+.ic-28{width:22px;height:22px;}
+.ic-34{width:26px;height:26px;}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;}
+}

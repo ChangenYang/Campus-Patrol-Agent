@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>深圳河套学院 · 人机摄协同巡检 Agent | SLAI Multimodal Inspection Agent</title>
+<link rel="icon" type="image/png" href="assets/img/slai_favicon.png" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/cards.css" />
+<link rel="stylesheet" href="css/panels.css" />
+<link rel="stylesheet" href="css/scene.css" />
+<link rel="stylesheet" href="css/overlays.css" />
+<link rel="stylesheet" href="css/light.css" />
+<script>
+  (function () {
+    try {
+      var q = new URLSearchParams(location.search).get('theme');
+      var t = (q === 'light' || q === 'dark') ? q : (localStorage.getItem('slai_theme') || 'dark');
+      if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+    } catch (_) {}
+  })();
+</script>
+</head>
+<body>
+<div id="app-bg"></div>
+
+<div id="stage">
+  <!-- ======================= 顶部 ======================= -->
+  <header class="hd" id="hd">
+    <div class="hd-left">
+      <img class="logo-lockup" id="brandLogo" src="assets/img/slai_logo_dark.png" alt="深圳河套学院 Shenzhen Loop Area Institute" />
+      <i class="hd-divider slai-accent" aria-hidden="true"></i>
+      <div class="hd-campus-meta">
+        <span>河套深港合作区</span>
+        <em>红棉道 6 号 · SLAI</em>
+      </div>
+    </div>
+
+    <div class="hd-title">
+      <h1>人机摄协同巡检 Agent</h1>
+      <p>SLAI Human–Robot–Camera Collaborative Inspection Agent</p>
+    </div>
+
+    <div class="hd-right">
+      <button class="sys-pill" id="sysStatus" title="点击查看系统自检与运行模式">
+        <i class="dot"></i><span id="sysStatusTxt">演示模式</span>
+      </button>
+      <button class="agent-run" id="agentBtn" title="点击打开多模态 Agent 与动态视频控制台">
+        <i class="spark"></i><span id="agentBtnTxt">Agent 控制台</span>
+      </button>
+      <a class="sys-pill" href="/architecture" target="_blank" title="打开交互式 Agent 闭环架构白板（面向面试官与评审）" style="text-decoration:none;border-color:rgba(216,75,143,.58);color:#ffd0e5">
+        <span>Agent 架构</span>
+      </a>
+      <div class="weather" id="weather" title="环境信息（模拟数据）">
+        <svg viewBox="0 0 44 40" class="w-icon" aria-hidden="true">
+          <circle cx="16" cy="14" r="7" fill="#f6c75d"/>
+          <g stroke="#f6c75d" stroke-width="1.5" stroke-linecap="round">
+            <path d="M16 3v2.6M16 22.4V25M5 14h2.6M24.4 14H27M8.3 6.3l1.9 1.9M21.8 19.8l1.9 1.9M23.7 6.3l-1.9 1.9M10.2 19.8l-1.9 1.9"/>
+          </g>
+          <path d="M18 33h14a5.2 5.2 0 0 0 .6-10.4A8 8 0 0 0 17.2 24 4.5 4.5 0 0 0 18 33z" fill="#d8e7f6"/>
+        </svg>
+        <div class="w-txt">
+          <span class="w-city">深圳</span><span class="w-temp">26°C</span>
+          <em>多云 · 18~28°C</em>
+        </div>
+      </div>
+      <div class="clock">
+        <div class="c-main"><span id="dateTxt">2026-11-28</span><b id="timeTxt">14:28:37</b></div>
+        <div class="c-sub"><span id="weekTxt">星期六</span><span>学期第<span id="weekNum">18</span>周</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================= 导航 ======================= -->
+  <nav class="nav" id="nav"></nav>
+
+  <!-- ======================= 左列 ======================= -->
+  <section class="card card-overview" id="cardOverview" data-card="overview">
+    <div class="card-hd">
+      <span class="ic ic-20" data-icon="building"></span>
+      <h2>巡检总览</h2>
+      <span class="hd-sub">今日排班</span>
+    </div>
+    <div class="ov-body">
+      <button class="ov-tile ov-tasks" data-act="tasks">
+        <div class="ov-top">
+          <span class="ic ic-18 ov-ic" data-icon="clipboard"></span>
+          <em>今日巡检任务</em>
+        </div>
+        <strong class="num"><b id="ovTasks">128</b><i>项</i></strong>
+      </button>
+      <button class="ov-tile ov-rate" data-act="rate">
+        <div class="ring ring-52" id="ovRing">
+          <svg viewBox="0 0 56 56"><circle class="ring-bg" cx="28" cy="28" r="23"/><circle class="ring-fg" cx="28" cy="28" r="23"/></svg>
+          <span class="ring-txt">93<i>%</i></span>
+        </div>
+        <em class="ov-rate-label">完成率</em>
+      </button>
+      <button class="ov-tile ov-alert" data-act="alerts">
+        <div class="ov-top">
+          <span class="ic ic-18 ov-ic" data-icon="alert-tri"></span>
+          <em>待处理告警</em>
+        </div>
+        <strong class="num danger"><b id="ovAlerts">3</b><i>项</i></strong>
+      </button>
+    </div>
+  </section>
+
+  <section class="card card-floors" id="cardFloors" data-card="floors">
+    <div class="card-hd">
+      <span class="ic ic-20" data-icon="layers"></span>
+      <h2>楼层巡检状态</h2>
+      <span class="hd-sub">地上 6 层 · B1 地下</span>
+    </div>
+    <div class="ftable">
+      <div class="ftable-hd">
+        <span>楼层 / 区域</span><span>状态</span><span>完成进度</span><span class="tr">告警</span>
+      </div>
+      <div class="ftable-body" id="floorRows"></div>
+    </div>
+  </section>
+
+  <section class="card card-people" id="cardPeople" data-card="people">
+    <div class="card-hd">
+      <span class="ic ic-20" data-icon="users"></span>
+      <h2>巡检人员状态 <em>(3人在线)</em></h2>
+    </div>
+    <div class="people-list scroll-y" id="peopleList"></div>
+  </section>
+
+  <section class="card card-robots" id="cardRobots" data-card="robots">
+    <div class="card-hd">
+      <span class="ic ic-20" data-icon="robot"></span>
+      <h2>机器人巡检状态 <em>(2台在线)</em></h2>
+    </div>
+    <div class="robot-list scroll-y" id="robotList"></div>
+  </section>
+
+  <!-- ======================= 中列：真实可交互三维建筑视口 ======================= -->
+  <section class="card card-scene" id="cardScene" data-card="scene">
+    <!-- 实时 Three.js 三维建筑容器 -->
+    <div class="scene-3d-host" id="scene3dHost">
+      <div class="scene-loading" id="sceneLoading">
+        <div class="spin"></div>
+        <span>正在加载深圳河套学院三维建筑模型…</span>
+      </div>
+    </div>
+
+    <!-- 3D 实时世界坐标投影浮标层（房间 / 摄像头 / 机器人 / 保安） -->
+    <div class="scene-labels" id="sceneLabels"></div>
+
+    <!-- 楼层平面 / 数据视图 容器 -->
+    <div class="scene-alt" id="sceneAlt" hidden></div>
+
+    <!-- 场景标题（始终清晰叠加于真实 3D 视口之上） -->
+    <div class="scene-title" id="sceneTitle">
+      <span class="st-badge-bar" aria-hidden="true"></span>
+      <div class="st-txt">
+        <h3>深圳河套学院教学科研综合楼</h3>
+        <p>Teaching &amp; Research Complex · Shenzhen Loop Area Institute · 红棉道 6 号</p>
+      </div>
+    </div>
+
+    <!-- 视图切换 -->
+    <div class="view-tabs" id="viewTabs">
+      <button class="vt active" data-view="model"><span class="ic" data-icon="cube"></span>三维模型</button>
+      <button class="vt" data-view="plan"><span class="ic" data-icon="plan"></span>楼层平面</button>
+      <button class="vt" data-view="chart"><span class="ic" data-icon="bar"></span>数据视图</button>
+    </div>
+
+    <!-- 楼层选择 -->
+    <div class="floor-panel" id="floorPanel">
+      <div class="fp-hd">
+        <span>楼层选择</span>
+        <button class="fp-toggle" id="fpToggle" title="收起/展开楼层列表">
+          <span class="ic" data-icon="chevron-up"></span>
+        </button>
+      </div>
+      <div class="fp-list" id="fpList"></div>
+    </div>
+
+    <!-- 右下控制器（真实同步 3D 相机方位与缩放） -->
+    <div class="scene-ctrl">
+      <button class="compass" id="compass" title="复位至南向正视视角">
+        <svg viewBox="0 0 56 56" aria-hidden="true">
+          <circle cx="28" cy="28" r="24.5" fill="rgba(8,18,32,.78)" stroke="rgba(125,175,220,.38)" stroke-width="1"/>
+          <circle cx="28" cy="28" r="19.5" fill="none" stroke="rgba(125,175,220,.18)" stroke-width="1" stroke-dasharray="2 4"/>
+          <g class="needle">
+            <path d="M28 9.5l4.6 18.5L28 24.5 23.4 28z" fill="#e8f3ff"/>
+            <path d="M28 46.5l-4.6-18.5L28 31.5 32.6 28z" fill="rgba(125,175,220,.45)"/>
+          </g>
+        </svg>
+        <span class="c-n">N</span>
+      </button>
+      <div class="zoom-box">
+        <button id="zoomIn" title="放大 (滚轮)">+</button>
+        <button id="zoomOut" title="缩小 (滚轮)">−</button>
+        <button id="viewReset" title="复位视图 (R)"><span class="ic" data-icon="reset"></span></button>
+        <button id="viewTwinFull" title="全屏数字孪生"><span class="ic" data-icon="fullscreen"></span></button>
+      </div>
+    </div>
+
+    <!-- 底部三维交互工具栏 -->
+    <div class="scene-tools" id="sceneTools">
+      <button class="st-btn" data-tool="night" title="切换黑夜巡检照明，开启 R-01 探照灯与夜间逗留事件"><span class="ic" data-icon="alert-tri"></span>黑夜巡检</button>
+      <button class="st-btn" data-tool="follow" title="切换至 R-01 三维小车跟随视角（支持第三人称跟随 / 车载第一视角）"><span class="ic" data-icon="robot"></span>跟随小车</button>
+      <button class="st-btn" data-tool="explode" title="原地平滑拆解 6 层建筑体块"><span class="ic" data-icon="stack"></span>楼层展开</button>
+      <button class="st-btn" data-tool="slice" title="半透明隐藏上方楼层，透视当前楼层内部"><span class="ic" data-icon="slice"></span>剖切聚焦</button>
+      <button class="st-btn" data-tool="locate" title="按楼层和房号定位"><span class="ic" data-icon="target"></span>房间定位</button>
+      <button class="st-btn active" data-tool="route" title="显示三维走廊巡检路径与移动机器人"><span class="ic" data-icon="route"></span>巡检路线</button>
+      <button class="st-btn" data-tool="cameras" title="显示三维摄像头锚点"><span class="ic" data-icon="cctv"></span>摄像头</button>
+      <button class="st-btn active" data-tool="robots" title="显示三维巡检机器人"><span class="ic" data-icon="robot"></span>机器人</button>
+      <button class="st-btn" data-tool="fusion" title="查看多模态融合判定链路"><span class="ic" data-icon="merge"></span>多模态融合</button>
+    </div>
+
+    <!-- R-01 夜间巡检与车载 ACSR 实时视觉 HUD（开启黑夜模式或跟随视角时自动展开） -->
+    <div class="robot-hud" id="robotHud" hidden></div>
+
+    <!-- 房间/对象浮层卡片 -->
+    <div class="obj-pop" id="objPop" hidden></div>
+  </section>
+
+  <section class="card card-timeline" id="cardTimeline" data-card="timeline">
+    <div class="card-hd">
+      <span class="ic ic-20" data-icon="timeline"></span>
+      <h2>事件时间轴 / 操作日志</h2>
+      <div class="tl-filters" id="tlFilters">
+        <button class="chip active" data-f="all">全部</button>
+        <button class="chip" data-f="alarm">告警</button>
+        <button class="chip" data-f="order">工单</button>
+        <button class="chip" data-f="agent">Agent</button>
+        <button class="chip" data-f="robot">机器人</button>
+      </div>
+      <button class="hd-btn" id="tlExport" title="导出操作日志 CSV"><span class="ic" data-icon="download"></span>导出</button>
+    </div>
+    <div class="tl-wrap scroll-y">
+      <div class="tl-head">
+        <span>时间</span><span>事件类型</span><span>事件描述</span><span>来源</span><span>状态</span>
+      </div>
+      <div class="tl-body" id="tlBody"></div>
+    </div>
+  </section>
+
+  <!-- ======================= 右列 ======================= -->
+  <section class="card card-cameras" id="cardCameras" data-card="cameras">
+    <div class="card-hd">
+      <span class="ic ic-20" data-icon="cctv"></span>
+      <h2>监控画面 <em>(4路上墙 · 共32路)</em></h2>
+      <span class="hd-sub link" id="camWallBtn">画面墙 ›</span>
+    </div>
+    <div class="cam-grid" id="camGrid"></div>
+  </section>
+
+  <section class="card card-ai" id="cardAi" data-card="ai">
+    <div class="card-hd">
+      <span class="ic ic-20" data-icon="merge"></span>
+      <h2>异常事件 &amp; 融合分析 <em>(AI Agent)</em></h2>
+    </div>
+    <div class="ai-body">
+      <div class="ai-banner" id="aiBanner">
+        <span class="ic" data-icon="alert-fill"></span>
+        <b id="aiTitle">Room F03-R02 异常识别</b>
+        <span class="ai-tag" id="aiTag">已转人工复核</span>
+      </div>
+      <div class="ai-main">
+        <div class="ai-thumb" id="aiThumb" title="热成像证据 · 点击放大">
+          <img src="assets/img/thermal.png" alt="F03-R02 热成像证据" />
+          <span class="ai-thumb-badge">IR 热成像</span>
+        </div>
+        <ul class="ai-facts" id="aiFacts">
+          <li><span class="ic" data-icon="eye"></span><div><b>视觉识别：</b>检测到人员滞留（&gt;30分钟）</div></li>
+          <li><span class="ic" data-icon="thermal"></span><div><b>红外感知：</b>设备区域温度异常（42.3℃，阈值 38℃）</div></li>
+          <li><span class="ic" data-icon="wave"></span><div><b>音频分析：</b>存在持续设备运行噪声</div></li>
+          <li><span class="ic" data-icon="merge"></span><div><b>融合结论：</b>F03-R02 存在设备异常运行风险，建议立即复核。</div></li>
+        </ul>
+      </div>
+      <div class="ai-actions">
+        <button class="btn btn-primary" data-act="ai-detail"><span class="ic" data-icon="info"></span>查看详情</button>
+        <button class="btn" data-act="ai-dispatch"><span class="ic" data-icon="user-add"></span>派发工单</button>
+        <button class="btn" data-act="ai-mark"><span class="ic" data-icon="check"></span>标记处理</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card card-stats" id="cardStats" data-card="stats">
+    <div class="card-hd">
+      <span class="ic ic-20" data-icon="chart2"></span>
+      <h2>今日事件统计</h2>
+      <span class="hd-sub">自动+人工闭环</span>
+    </div>
+    <div class="stats-body">
+      <div class="stat-list" id="statList"></div>
+      <div class="stats-ring">
+        <div class="ring ring-96" id="closeRing">
+          <svg viewBox="0 0 112 112">
+            <circle class="ring-bg" cx="56" cy="56" r="45"/>
+            <circle class="ring-fg" cx="56" cy="56" r="45"/>
+          </svg>
+          <span class="ring-txt">93<i>%</i><em>闭环率</em></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ======================= 浮层根 ======================= -->
+<div id="popRoot"></div>
+<div id="drawerRoot" class="drawer-root"></div>
+<div id="modalRoot" class="modal-root"></div>
+<div id="toastRoot" class="toast-root"></div>
+<div id="pageRoot" class="page-root" hidden></div>
+<div id="aiDock" class="ai-dock" hidden></div>
+
+<script>
+  if (location.protocol === 'file:') {
+    document.addEventListener('DOMContentLoaded', function () {
+      var d = document.createElement('div');
+      d.style.cssText = 'position:fixed;inset:0;z-index:9999;display:grid;place-items:center;text-align:center;padding:40px;background:#070e1a;color:#cbd9e8;font:14px/1.9 "Microsoft YaHei",sans-serif';
+      d.innerHTML = '<div><div style="font-size:20px;color:#7cc4f8;margin-bottom:12px">请通过本地 HTTP 服务打开本页面</div>' +
+        '浏览器禁止在 file:// 协议下加载 ES Module 与 GLB 三维模型。<br>' +
+        '请双击目录中的 <b style="color:#f5c76b">start.bat</b>，或执行 <b style="color:#f5c76b">python -m http.server 8080</b>，<br>' +
+        '然后访问 <b style="color:#8cd3ff">http://127.0.0.1:8080</b>。</div>';
+      document.body.appendChild(d);
+    });
+  }
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.js"
+  }
+}
+</script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

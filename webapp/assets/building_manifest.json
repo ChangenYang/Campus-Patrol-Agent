@@ -1,0 +1,1490 @@
+{
+  "buildingId": "BLD_TEACHING_RESEARCH",
+  "model": "../exports/hetau_teaching_building.glb",
+  "units": "m",
+  "coordinateSystem": "building-local Z-up",
+  "gltfCoordinateMapping": [
+    "x",
+    "z",
+    "-y"
+  ],
+  "floors": [
+    {
+      "floorId": "B1",
+      "nodeName": "FLOOR_B1",
+      "floorIndex": -1,
+      "baseElevation": -4.8,
+      "elevation": -2.4,
+      "height": 4.8,
+      "exteriorNode": "EXTERIOR_B1",
+      "rooms": [
+        {
+          "roomId": "B1-R01",
+          "nodeName": "ROOM_B1_R01",
+          "floorId": "B1",
+          "displayName": "B1层模拟实验室01",
+          "roomType": "LAB",
+          "isSchematic": true,
+          "center": {
+            "x": -60.0,
+            "y": -34.45,
+            "z": -2.335
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "B1-R02",
+          "nodeName": "ROOM_B1_R02",
+          "floorId": "B1",
+          "displayName": "B1层模拟办公室02",
+          "roomType": "OFFICE",
+          "isSchematic": true,
+          "center": {
+            "x": -28.0,
+            "y": -34.45,
+            "z": -2.335
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "B1-R03",
+          "nodeName": "ROOM_B1_R03",
+          "floorId": "B1",
+          "displayName": "B1层模拟会议室03",
+          "roomType": "MEETING",
+          "isSchematic": true,
+          "center": {
+            "x": 28.0,
+            "y": -34.45,
+            "z": -2.335
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "B1-R04",
+          "nodeName": "ROOM_B1_R04",
+          "floorId": "B1",
+          "displayName": "B1层模拟公共活动室04",
+          "roomType": "COMMON",
+          "isSchematic": true,
+          "center": {
+            "x": 60.0,
+            "y": -34.45,
+            "z": -2.335
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "B1-R05",
+          "nodeName": "ROOM_B1_R05",
+          "floorId": "B1",
+          "displayName": "B1层模拟教室05",
+          "roomType": "CLASSROOM",
+          "isSchematic": true,
+          "center": {
+            "x": -60.0,
+            "y": 34.45,
+            "z": -2.335
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "B1-R06",
+          "nodeName": "ROOM_B1_R06",
+          "floorId": "B1",
+          "displayName": "B1层模拟实验室06",
+          "roomType": "LAB",
+          "isSchematic": true,
+          "center": {
+            "x": -28.0,
+            "y": 34.45,
+            "z": -2.335
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "B1-R07",
+          "nodeName": "ROOM_B1_R07",
+          "floorId": "B1",
+          "displayName": "B1层模拟办公室07",
+          "roomType": "OFFICE",
+          "isSchematic": true,
+          "center": {
+            "x": 28.0,
+            "y": 34.45,
+            "z": -2.335
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "B1-R08",
+          "nodeName": "ROOM_B1_R08",
+          "floorId": "B1",
+          "displayName": "B1层模拟会议室08",
+          "roomType": "MEETING",
+          "isSchematic": true,
+          "center": {
+            "x": 60.0,
+            "y": 34.45,
+            "z": -2.335
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "B1-R09",
+          "nodeName": "ROOM_B1_R09",
+          "floorId": "B1",
+          "displayName": "B1层模拟公共活动室09",
+          "roomType": "COMMON",
+          "isSchematic": true,
+          "center": {
+            "x": -58.9,
+            "y": 0.0,
+            "z": -2.335
+          },
+          "bounds": {
+            "width": 37.3,
+            "depth": 30.0,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "B1-R10",
+          "nodeName": "ROOM_B1_R10",
+          "floorId": "B1",
+          "displayName": "B1层模拟教室10",
+          "roomType": "CLASSROOM",
+          "isSchematic": true,
+          "center": {
+            "x": 58.9,
+            "y": 0.0,
+            "z": -2.335
+          },
+          "bounds": {
+            "width": 37.3,
+            "depth": 30.0,
+            "height": 4.33
+          }
+        }
+      ],
+      "cameraAnchors": [
+        {
+          "nodeName": "CAM_B1_01",
+          "isSchematic": true,
+          "position": {
+            "x": -24,
+            "y": -18,
+            "z": -0.65
+          }
+        },
+        {
+          "nodeName": "CAM_B1_02",
+          "isSchematic": true,
+          "position": {
+            "x": 24,
+            "y": -18,
+            "z": -0.65
+          }
+        }
+      ]
+    },
+    {
+      "floorId": "F01",
+      "nodeName": "FLOOR_01",
+      "floorIndex": 1,
+      "baseElevation": 0,
+      "elevation": 2.9,
+      "height": 5.8,
+      "exteriorNode": "EXTERIOR_F01",
+      "rooms": [
+        {
+          "roomId": "F01-R01",
+          "nodeName": "ROOM_F01_R01",
+          "floorId": "F01",
+          "displayName": "F01层模拟实验室01",
+          "roomType": "LAB",
+          "isSchematic": true,
+          "center": {
+            "x": -60.0,
+            "y": -34.45,
+            "z": 2.965
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 5.33
+          }
+        },
+        {
+          "roomId": "F01-R02",
+          "nodeName": "ROOM_F01_R02",
+          "floorId": "F01",
+          "displayName": "F01层模拟办公室02",
+          "roomType": "OFFICE",
+          "isSchematic": true,
+          "center": {
+            "x": -28.0,
+            "y": -34.45,
+            "z": 2.965
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 5.33
+          }
+        },
+        {
+          "roomId": "F01-R03",
+          "nodeName": "ROOM_F01_R03",
+          "floorId": "F01",
+          "displayName": "F01层模拟会议室03",
+          "roomType": "MEETING",
+          "isSchematic": true,
+          "center": {
+            "x": 28.0,
+            "y": -34.45,
+            "z": 2.965
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 5.33
+          }
+        },
+        {
+          "roomId": "F01-R04",
+          "nodeName": "ROOM_F01_R04",
+          "floorId": "F01",
+          "displayName": "F01层模拟公共活动室04",
+          "roomType": "COMMON",
+          "isSchematic": true,
+          "center": {
+            "x": 60.0,
+            "y": -34.45,
+            "z": 2.965
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 5.33
+          }
+        },
+        {
+          "roomId": "F01-R05",
+          "nodeName": "ROOM_F01_R05",
+          "floorId": "F01",
+          "displayName": "F01层模拟教室05",
+          "roomType": "CLASSROOM",
+          "isSchematic": true,
+          "center": {
+            "x": -60.0,
+            "y": 34.45,
+            "z": 2.965
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 5.33
+          }
+        },
+        {
+          "roomId": "F01-R06",
+          "nodeName": "ROOM_F01_R06",
+          "floorId": "F01",
+          "displayName": "F01层模拟实验室06",
+          "roomType": "LAB",
+          "isSchematic": true,
+          "center": {
+            "x": -28.0,
+            "y": 34.45,
+            "z": 2.965
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 5.33
+          }
+        },
+        {
+          "roomId": "F01-R07",
+          "nodeName": "ROOM_F01_R07",
+          "floorId": "F01",
+          "displayName": "F01层模拟办公室07",
+          "roomType": "OFFICE",
+          "isSchematic": true,
+          "center": {
+            "x": 28.0,
+            "y": 34.45,
+            "z": 2.965
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 5.33
+          }
+        },
+        {
+          "roomId": "F01-R08",
+          "nodeName": "ROOM_F01_R08",
+          "floorId": "F01",
+          "displayName": "F01层模拟会议室08",
+          "roomType": "MEETING",
+          "isSchematic": true,
+          "center": {
+            "x": 60.0,
+            "y": 34.45,
+            "z": 2.965
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 5.33
+          }
+        },
+        {
+          "roomId": "F01-R09",
+          "nodeName": "ROOM_F01_R09",
+          "floorId": "F01",
+          "displayName": "F01层模拟公共活动室09",
+          "roomType": "COMMON",
+          "isSchematic": true,
+          "center": {
+            "x": -58.9,
+            "y": 0.0,
+            "z": 2.965
+          },
+          "bounds": {
+            "width": 37.3,
+            "depth": 30.0,
+            "height": 5.33
+          }
+        },
+        {
+          "roomId": "F01-R10",
+          "nodeName": "ROOM_F01_R10",
+          "floorId": "F01",
+          "displayName": "F01层模拟教室10",
+          "roomType": "CLASSROOM",
+          "isSchematic": true,
+          "center": {
+            "x": 58.9,
+            "y": 0.0,
+            "z": 2.965
+          },
+          "bounds": {
+            "width": 37.3,
+            "depth": 30.0,
+            "height": 5.33
+          }
+        }
+      ],
+      "cameraAnchors": [
+        {
+          "nodeName": "CAM_F01_01",
+          "isSchematic": true,
+          "position": {
+            "x": -24,
+            "y": -18,
+            "z": 5.15
+          }
+        },
+        {
+          "nodeName": "CAM_F01_02",
+          "isSchematic": true,
+          "position": {
+            "x": 24,
+            "y": -18,
+            "z": 5.15
+          }
+        }
+      ]
+    },
+    {
+      "floorId": "F02",
+      "nodeName": "FLOOR_02",
+      "floorIndex": 2,
+      "baseElevation": 5.8,
+      "elevation": 8.2,
+      "height": 4.8,
+      "exteriorNode": "EXTERIOR_F02",
+      "rooms": [
+        {
+          "roomId": "F02-R01",
+          "nodeName": "ROOM_F02_R01",
+          "floorId": "F02",
+          "displayName": "F02层模拟办公室01",
+          "roomType": "OFFICE",
+          "isSchematic": true,
+          "center": {
+            "x": -60.0,
+            "y": -34.45,
+            "z": 8.265
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F02-R02",
+          "nodeName": "ROOM_F02_R02",
+          "floorId": "F02",
+          "displayName": "F02层模拟会议室02",
+          "roomType": "MEETING",
+          "isSchematic": true,
+          "center": {
+            "x": -28.0,
+            "y": -34.45,
+            "z": 8.265
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F02-R03",
+          "nodeName": "ROOM_F02_R03",
+          "floorId": "F02",
+          "displayName": "F02层模拟公共活动室03",
+          "roomType": "COMMON",
+          "isSchematic": true,
+          "center": {
+            "x": 28.0,
+            "y": -34.45,
+            "z": 8.265
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F02-R04",
+          "nodeName": "ROOM_F02_R04",
+          "floorId": "F02",
+          "displayName": "F02层模拟教室04",
+          "roomType": "CLASSROOM",
+          "isSchematic": true,
+          "center": {
+            "x": 60.0,
+            "y": -34.45,
+            "z": 8.265
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F02-R05",
+          "nodeName": "ROOM_F02_R05",
+          "floorId": "F02",
+          "displayName": "F02层模拟实验室05",
+          "roomType": "LAB",
+          "isSchematic": true,
+          "center": {
+            "x": -60.0,
+            "y": 34.45,
+            "z": 8.265
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F02-R06",
+          "nodeName": "ROOM_F02_R06",
+          "floorId": "F02",
+          "displayName": "F02层模拟办公室06",
+          "roomType": "OFFICE",
+          "isSchematic": true,
+          "center": {
+            "x": -28.0,
+            "y": 34.45,
+            "z": 8.265
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F02-R07",
+          "nodeName": "ROOM_F02_R07",
+          "floorId": "F02",
+          "displayName": "F02层模拟会议室07",
+          "roomType": "MEETING",
+          "isSchematic": true,
+          "center": {
+            "x": 28.0,
+            "y": 34.45,
+            "z": 8.265
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F02-R08",
+          "nodeName": "ROOM_F02_R08",
+          "floorId": "F02",
+          "displayName": "F02层模拟公共活动室08",
+          "roomType": "COMMON",
+          "isSchematic": true,
+          "center": {
+            "x": 60.0,
+            "y": 34.45,
+            "z": 8.265
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F02-R09",
+          "nodeName": "ROOM_F02_R09",
+          "floorId": "F02",
+          "displayName": "F02层模拟教室09",
+          "roomType": "CLASSROOM",
+          "isSchematic": true,
+          "center": {
+            "x": -58.9,
+            "y": 0.0,
+            "z": 8.265
+          },
+          "bounds": {
+            "width": 37.3,
+            "depth": 30.0,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F02-R10",
+          "nodeName": "ROOM_F02_R10",
+          "floorId": "F02",
+          "displayName": "F02层模拟实验室10",
+          "roomType": "LAB",
+          "isSchematic": true,
+          "center": {
+            "x": 58.9,
+            "y": 0.0,
+            "z": 8.265
+          },
+          "bounds": {
+            "width": 37.3,
+            "depth": 30.0,
+            "height": 4.33
+          }
+        }
+      ],
+      "cameraAnchors": [
+        {
+          "nodeName": "CAM_F02_01",
+          "isSchematic": true,
+          "position": {
+            "x": -24,
+            "y": -18,
+            "z": 9.95
+          }
+        },
+        {
+          "nodeName": "CAM_F02_02",
+          "isSchematic": true,
+          "position": {
+            "x": 24,
+            "y": -18,
+            "z": 9.95
+          }
+        }
+      ]
+    },
+    {
+      "floorId": "F03",
+      "nodeName": "FLOOR_03",
+      "floorIndex": 3,
+      "baseElevation": 10.6,
+      "elevation": 13.0,
+      "height": 4.8,
+      "exteriorNode": "EXTERIOR_F03",
+      "rooms": [
+        {
+          "roomId": "F03-R01",
+          "nodeName": "ROOM_F03_R01",
+          "floorId": "F03",
+          "displayName": "F03层模拟会议室01",
+          "roomType": "MEETING",
+          "isSchematic": true,
+          "center": {
+            "x": -60.0,
+            "y": -34.45,
+            "z": 13.065
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F03-R02",
+          "nodeName": "ROOM_F03_R02",
+          "floorId": "F03",
+          "displayName": "F03层模拟公共活动室02",
+          "roomType": "COMMON",
+          "isSchematic": true,
+          "center": {
+            "x": -28.0,
+            "y": -34.45,
+            "z": 13.065
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F03-R03",
+          "nodeName": "ROOM_F03_R03",
+          "floorId": "F03",
+          "displayName": "F03层模拟教室03",
+          "roomType": "CLASSROOM",
+          "isSchematic": true,
+          "center": {
+            "x": 28.0,
+            "y": -34.45,
+            "z": 13.065
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F03-R04",
+          "nodeName": "ROOM_F03_R04",
+          "floorId": "F03",
+          "displayName": "F03层模拟实验室04",
+          "roomType": "LAB",
+          "isSchematic": true,
+          "center": {
+            "x": 60.0,
+            "y": -34.45,
+            "z": 13.065
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F03-R05",
+          "nodeName": "ROOM_F03_R05",
+          "floorId": "F03",
+          "displayName": "F03层模拟办公室05",
+          "roomType": "OFFICE",
+          "isSchematic": true,
+          "center": {
+            "x": -60.0,
+            "y": 34.45,
+            "z": 13.065
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F03-R06",
+          "nodeName": "ROOM_F03_R06",
+          "floorId": "F03",
+          "displayName": "F03层模拟会议室06",
+          "roomType": "MEETING",
+          "isSchematic": true,
+          "center": {
+            "x": -28.0,
+            "y": 34.45,
+            "z": 13.065
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F03-R07",
+          "nodeName": "ROOM_F03_R07",
+          "floorId": "F03",
+          "displayName": "F03层模拟公共活动室07",
+          "roomType": "COMMON",
+          "isSchematic": true,
+          "center": {
+            "x": 28.0,
+            "y": 34.45,
+            "z": 13.065
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F03-R08",
+          "nodeName": "ROOM_F03_R08",
+          "floorId": "F03",
+          "displayName": "F03层模拟教室08",
+          "roomType": "CLASSROOM",
+          "isSchematic": true,
+          "center": {
+            "x": 60.0,
+            "y": 34.45,
+            "z": 13.065
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F03-R09",
+          "nodeName": "ROOM_F03_R09",
+          "floorId": "F03",
+          "displayName": "F03层模拟实验室09",
+          "roomType": "LAB",
+          "isSchematic": true,
+          "center": {
+            "x": -58.9,
+            "y": 0.0,
+            "z": 13.065
+          },
+          "bounds": {
+            "width": 37.3,
+            "depth": 30.0,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F03-R10",
+          "nodeName": "ROOM_F03_R10",
+          "floorId": "F03",
+          "displayName": "F03层模拟办公室10",
+          "roomType": "OFFICE",
+          "isSchematic": true,
+          "center": {
+            "x": 58.9,
+            "y": 0.0,
+            "z": 13.065
+          },
+          "bounds": {
+            "width": 37.3,
+            "depth": 30.0,
+            "height": 4.33
+          }
+        }
+      ],
+      "cameraAnchors": [
+        {
+          "nodeName": "CAM_F03_01",
+          "isSchematic": true,
+          "position": {
+            "x": -24,
+            "y": -18,
+            "z": 14.75
+          }
+        },
+        {
+          "nodeName": "CAM_F03_02",
+          "isSchematic": true,
+          "position": {
+            "x": 24,
+            "y": -18,
+            "z": 14.75
+          }
+        }
+      ]
+    },
+    {
+      "floorId": "F04",
+      "nodeName": "FLOOR_04",
+      "floorIndex": 4,
+      "baseElevation": 15.399999999999999,
+      "elevation": 17.8,
+      "height": 4.8,
+      "exteriorNode": "EXTERIOR_F04",
+      "rooms": [
+        {
+          "roomId": "F04-R01",
+          "nodeName": "ROOM_F04_R01",
+          "floorId": "F04",
+          "displayName": "F04层模拟公共活动室01",
+          "roomType": "COMMON",
+          "isSchematic": true,
+          "center": {
+            "x": -60.0,
+            "y": -34.45,
+            "z": 17.865
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F04-R02",
+          "nodeName": "ROOM_F04_R02",
+          "floorId": "F04",
+          "displayName": "F04层模拟教室02",
+          "roomType": "CLASSROOM",
+          "isSchematic": true,
+          "center": {
+            "x": -28.0,
+            "y": -34.45,
+            "z": 17.865
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F04-R03",
+          "nodeName": "ROOM_F04_R03",
+          "floorId": "F04",
+          "displayName": "F04层模拟实验室03",
+          "roomType": "LAB",
+          "isSchematic": true,
+          "center": {
+            "x": 28.0,
+            "y": -34.45,
+            "z": 17.865
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F04-R04",
+          "nodeName": "ROOM_F04_R04",
+          "floorId": "F04",
+          "displayName": "F04层模拟办公室04",
+          "roomType": "OFFICE",
+          "isSchematic": true,
+          "center": {
+            "x": 60.0,
+            "y": -34.45,
+            "z": 17.865
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F04-R05",
+          "nodeName": "ROOM_F04_R05",
+          "floorId": "F04",
+          "displayName": "F04层模拟会议室05",
+          "roomType": "MEETING",
+          "isSchematic": true,
+          "center": {
+            "x": -60.0,
+            "y": 34.45,
+            "z": 17.865
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F04-R06",
+          "nodeName": "ROOM_F04_R06",
+          "floorId": "F04",
+          "displayName": "F04层模拟公共活动室06",
+          "roomType": "COMMON",
+          "isSchematic": true,
+          "center": {
+            "x": -28.0,
+            "y": 34.45,
+            "z": 17.865
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F04-R07",
+          "nodeName": "ROOM_F04_R07",
+          "floorId": "F04",
+          "displayName": "F04层模拟教室07",
+          "roomType": "CLASSROOM",
+          "isSchematic": true,
+          "center": {
+            "x": 28.0,
+            "y": 34.45,
+            "z": 17.865
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F04-R08",
+          "nodeName": "ROOM_F04_R08",
+          "floorId": "F04",
+          "displayName": "F04层模拟实验室08",
+          "roomType": "LAB",
+          "isSchematic": true,
+          "center": {
+            "x": 60.0,
+            "y": 34.45,
+            "z": 17.865
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F04-R09",
+          "nodeName": "ROOM_F04_R09",
+          "floorId": "F04",
+          "displayName": "F04层模拟办公室09",
+          "roomType": "OFFICE",
+          "isSchematic": true,
+          "center": {
+            "x": -58.9,
+            "y": 0.0,
+            "z": 17.865
+          },
+          "bounds": {
+            "width": 37.3,
+            "depth": 30.0,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F04-R10",
+          "nodeName": "ROOM_F04_R10",
+          "floorId": "F04",
+          "displayName": "F04层模拟会议室10",
+          "roomType": "MEETING",
+          "isSchematic": true,
+          "center": {
+            "x": 58.9,
+            "y": 0.0,
+            "z": 17.865
+          },
+          "bounds": {
+            "width": 37.3,
+            "depth": 30.0,
+            "height": 4.33
+          }
+        }
+      ],
+      "cameraAnchors": [
+        {
+          "nodeName": "CAM_F04_01",
+          "isSchematic": true,
+          "position": {
+            "x": -24,
+            "y": -18,
+            "z": 19.55
+          }
+        },
+        {
+          "nodeName": "CAM_F04_02",
+          "isSchematic": true,
+          "position": {
+            "x": 24,
+            "y": -18,
+            "z": 19.55
+          }
+        }
+      ]
+    },
+    {
+      "floorId": "F05",
+      "nodeName": "FLOOR_05",
+      "floorIndex": 5,
+      "baseElevation": 20.2,
+      "elevation": 22.6,
+      "height": 4.8,
+      "exteriorNode": "EXTERIOR_F05",
+      "rooms": [
+        {
+          "roomId": "F05-R01",
+          "nodeName": "ROOM_F05_R01",
+          "floorId": "F05",
+          "displayName": "F05层模拟教室01",
+          "roomType": "CLASSROOM",
+          "isSchematic": true,
+          "center": {
+            "x": -60.0,
+            "y": -34.45,
+            "z": 22.665
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F05-R02",
+          "nodeName": "ROOM_F05_R02",
+          "floorId": "F05",
+          "displayName": "F05层模拟实验室02",
+          "roomType": "LAB",
+          "isSchematic": true,
+          "center": {
+            "x": -28.0,
+            "y": -34.45,
+            "z": 22.665
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F05-R03",
+          "nodeName": "ROOM_F05_R03",
+          "floorId": "F05",
+          "displayName": "F05层模拟办公室03",
+          "roomType": "OFFICE",
+          "isSchematic": true,
+          "center": {
+            "x": 28.0,
+            "y": -34.45,
+            "z": 22.665
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F05-R04",
+          "nodeName": "ROOM_F05_R04",
+          "floorId": "F05",
+          "displayName": "F05层模拟会议室04",
+          "roomType": "MEETING",
+          "isSchematic": true,
+          "center": {
+            "x": 60.0,
+            "y": -34.45,
+            "z": 22.665
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F05-R05",
+          "nodeName": "ROOM_F05_R05",
+          "floorId": "F05",
+          "displayName": "F05层模拟公共活动室05",
+          "roomType": "COMMON",
+          "isSchematic": true,
+          "center": {
+            "x": -60.0,
+            "y": 34.45,
+            "z": 22.665
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F05-R06",
+          "nodeName": "ROOM_F05_R06",
+          "floorId": "F05",
+          "displayName": "F05层模拟教室06",
+          "roomType": "CLASSROOM",
+          "isSchematic": true,
+          "center": {
+            "x": -28.0,
+            "y": 34.45,
+            "z": 22.665
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F05-R07",
+          "nodeName": "ROOM_F05_R07",
+          "floorId": "F05",
+          "displayName": "F05层模拟实验室07",
+          "roomType": "LAB",
+          "isSchematic": true,
+          "center": {
+            "x": 28.0,
+            "y": 34.45,
+            "z": 22.665
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F05-R08",
+          "nodeName": "ROOM_F05_R08",
+          "floorId": "F05",
+          "displayName": "F05层模拟办公室08",
+          "roomType": "OFFICE",
+          "isSchematic": true,
+          "center": {
+            "x": 60.0,
+            "y": 34.45,
+            "z": 22.665
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F05-R09",
+          "nodeName": "ROOM_F05_R09",
+          "floorId": "F05",
+          "displayName": "F05层模拟会议室09",
+          "roomType": "MEETING",
+          "isSchematic": true,
+          "center": {
+            "x": -58.9,
+            "y": 0.0,
+            "z": 22.665
+          },
+          "bounds": {
+            "width": 37.3,
+            "depth": 30.0,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F05-R10",
+          "nodeName": "ROOM_F05_R10",
+          "floorId": "F05",
+          "displayName": "F05层模拟公共活动室10",
+          "roomType": "COMMON",
+          "isSchematic": true,
+          "center": {
+            "x": 58.9,
+            "y": 0.0,
+            "z": 22.665
+          },
+          "bounds": {
+            "width": 37.3,
+            "depth": 30.0,
+            "height": 4.33
+          }
+        }
+      ],
+      "cameraAnchors": [
+        {
+          "nodeName": "CAM_F05_01",
+          "isSchematic": true,
+          "position": {
+            "x": -24,
+            "y": -18,
+            "z": 24.35
+          }
+        },
+        {
+          "nodeName": "CAM_F05_02",
+          "isSchematic": true,
+          "position": {
+            "x": 24,
+            "y": -18,
+            "z": 24.35
+          }
+        }
+      ]
+    },
+    {
+      "floorId": "F06",
+      "nodeName": "FLOOR_06",
+      "floorIndex": 6,
+      "baseElevation": 25.0,
+      "elevation": 27.4,
+      "height": 4.8,
+      "exteriorNode": "EXTERIOR_F06",
+      "rooms": [
+        {
+          "roomId": "F06-R01",
+          "nodeName": "ROOM_F06_R01",
+          "floorId": "F06",
+          "displayName": "F06层模拟实验室01",
+          "roomType": "LAB",
+          "isSchematic": true,
+          "center": {
+            "x": -60.0,
+            "y": -34.45,
+            "z": 27.465
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F06-R02",
+          "nodeName": "ROOM_F06_R02",
+          "floorId": "F06",
+          "displayName": "F06层模拟办公室02",
+          "roomType": "OFFICE",
+          "isSchematic": true,
+          "center": {
+            "x": -28.0,
+            "y": -34.45,
+            "z": 27.465
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F06-R03",
+          "nodeName": "ROOM_F06_R03",
+          "floorId": "F06",
+          "displayName": "F06层模拟会议室03",
+          "roomType": "MEETING",
+          "isSchematic": true,
+          "center": {
+            "x": 28.0,
+            "y": -34.45,
+            "z": 27.465
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F06-R04",
+          "nodeName": "ROOM_F06_R04",
+          "floorId": "F06",
+          "displayName": "F06层模拟公共活动室04",
+          "roomType": "COMMON",
+          "isSchematic": true,
+          "center": {
+            "x": 60.0,
+            "y": -34.45,
+            "z": 27.465
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F06-R05",
+          "nodeName": "ROOM_F06_R05",
+          "floorId": "F06",
+          "displayName": "F06层模拟教室05",
+          "roomType": "CLASSROOM",
+          "isSchematic": true,
+          "center": {
+            "x": -60.0,
+            "y": 34.45,
+            "z": 27.465
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F06-R06",
+          "nodeName": "ROOM_F06_R06",
+          "floorId": "F06",
+          "displayName": "F06层模拟实验室06",
+          "roomType": "LAB",
+          "isSchematic": true,
+          "center": {
+            "x": -28.0,
+            "y": 34.45,
+            "z": 27.465
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F06-R07",
+          "nodeName": "ROOM_F06_R07",
+          "floorId": "F06",
+          "displayName": "F06层模拟办公室07",
+          "roomType": "OFFICE",
+          "isSchematic": true,
+          "center": {
+            "x": 28.0,
+            "y": 34.45,
+            "z": 27.465
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F06-R08",
+          "nodeName": "ROOM_F06_R08",
+          "floorId": "F06",
+          "displayName": "F06层模拟会议室08",
+          "roomType": "MEETING",
+          "isSchematic": true,
+          "center": {
+            "x": 60.0,
+            "y": 34.45,
+            "z": 27.465
+          },
+          "bounds": {
+            "width": 31.5,
+            "depth": 26.4,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F06-R09",
+          "nodeName": "ROOM_F06_R09",
+          "floorId": "F06",
+          "displayName": "F06层模拟公共活动室09",
+          "roomType": "COMMON",
+          "isSchematic": true,
+          "center": {
+            "x": -58.9,
+            "y": 0.0,
+            "z": 27.465
+          },
+          "bounds": {
+            "width": 37.3,
+            "depth": 30.0,
+            "height": 4.33
+          }
+        },
+        {
+          "roomId": "F06-R10",
+          "nodeName": "ROOM_F06_R10",
+          "floorId": "F06",
+          "displayName": "F06层模拟教室10",
+          "roomType": "CLASSROOM",
+          "isSchematic": true,
+          "center": {
+            "x": 58.9,
+            "y": 0.0,
+            "z": 27.465
+          },
+          "bounds": {
+            "width": 37.3,
+            "depth": 30.0,
+            "height": 4.33
+          }
+        }
+      ],
+      "cameraAnchors": [
+        {
+          "nodeName": "CAM_F06_01",
+          "isSchematic": true,
+          "position": {
+            "x": -24,
+            "y": -18,
+            "z": 29.15
+          }
+        },
+        {
+          "nodeName": "CAM_F06_02",
+          "isSchematic": true,
+          "position": {
+            "x": 24,
+            "y": -18,
+            "z": 29.15
+          }
+        }
+      ]
+    }
+  ]
+}

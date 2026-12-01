@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>河套学院人机摄协同巡检 Agent · 后端联调与测试台</title>
+  <style>
+    :root { --bg:#0b1220; --card:#131d33; --border:#243454; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; --text:#e2e8f0; --muted:#94a3b8; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: "Segoe UI", "PingFang SC", sans-serif; background:var(--bg); color:var(--text); }
+    header { display:flex; justify-content:space-between; align-items:center; padding:12px 20px; background:#0f172a; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:10px; }
+    header h1 { margin:0; font-size:18px; color:var(--accent); }
+    .badge { display:inline-block; padding:3px 8px; border-radius:999px; font-size:12px; font-weight:600; background:#1e293b; border:1px solid var(--border); }
+    .badge.ok { color:#86efac; border-color:#166534; background:#052e16; }
+    .badge.warn { color:#fde047; border-color:#854d0e; background:#422006; }
+    .badge.err { color:#fca5a5; border-color:#991b1b; background:#450a0a; }
+    .grid { display:grid; grid-template-columns: 360px 1fr 420px; gap:14px; padding:14px; }
+    @media (max-width: 1200px) { .grid { grid-template-columns: 1fr; } }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:14px; }
+    .card h2 { margin:0 0 10px 0; font-size:15px; color:#7dd3fc; display:flex; justify-content:space-between; align-items:center; }
+    label { display:block; font-size:12px; color:var(--muted); margin:8px 0 4px; }
+    input, select, textarea { width:100%; padding:8px; border-radius:6px; border:1px solid var(--border); background:#0b1324; color:var(--text); font-size:13px; }
+    button { padding:8px 12px; border:none; border-radius:6px; cursor:pointer; font-weight:600; font-size:13px; background:#0284c7; color:white; }
+    button:hover { opacity:.9; }
+    button.sec { background:#334155; }
+    button.warn { background:#d97706; }
+    button.danger { background:#dc2626; }
+    button.ok { background:#16a34a; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+    .img-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+    .img-box { background:#09101d; border:1px solid var(--border); border-radius:8px; padding:6px; text-align:center; }
+    .img-box img { width:100%; height:150px; object-fit:contain; border-radius:4px; background:#000; }
+    .img-box span { display:block; font-size:11px; color:var(--muted); margin-top:4px; }
+    .item { border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:8px; background:#0d1628; font-size:12px; }
+    .mono { font-family: Consolas, monospace; font-size:11px; white-space:pre-wrap; word-break:break-all; color:#cbd5e1; }
+    a { color:var(--accent); }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>河套学院人机摄协同巡检 Agent · 后端联调测试台</h1>
+    <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+      局域网大屏入口: <span id="lanUrl">-</span> ｜ 手机保安端: <a href="/guard" target="_blank">/guard</a> ｜ 接口文档: <a href="/docs" target="_blank">/docs</a>
+    </div>
+  </div>
+  <div class="row" style="margin-top:0;">
+    <span class="badge" id="acsrBadge">ACSR检测中...</span>
+    <span class="badge" id="geminiBadge">Gemini检测中...</span>
+    <button class="sec" onclick="refreshState()">刷新状态</button>
+    <button class="danger" onclick="resetDb()">重置演示数据库</button>
+  </div>
+</header>
+
+<div class="grid">
+  <!-- 左栏：Gemini 测试 + 室内样例选择 + 条件注入 -->
+  <div>
+    <div class="card">
+      <h2>1. Gemini 连通性与引擎切换</h2>
+      <label>Agent 调度引擎</label>
+      <select id="providerSelect">
+        <option value="gemini">Gemini 原生 Tool Calling（推荐）</option>
+        <option value="rule_fallback">本地确定性规则兜底（零外部依赖）</option>
+      </select>
+      <label>Gemini API Key（留空则自动读取后端 .env）</label>
+      <input id="geminiKey" type="password" placeholder="AIza..." />
+      <label>Gemini 模型</label>
+      <input id="geminiModel" value="gemini-2.5-flash" />
+      <div class="row">
+        <button class="ok" onclick="pingGemini()">测试 Gemini 连通性</button>
+      </div>
+      <div id="pingOut" class="mono" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. 室内多模态样例触发（非LLVIP）</h2>
+      <label>选择室内 RGB-D 样例（SUN RGB-D / NYU / TUM动态）</label>
+      <select id="sampleSelect" onchange="onSampleChange()"></select>
+      <label>模拟巡检时间（可改白天测 T06）</label>
+      <input id="simTime" value="2026-11-27 23:18:10" />
+      <label>给 Agent 的自然语言指令</label>
+      <textarea id="promptInput" rows="2">请检查 F3-R02 实验室最新室内双模态画面，按夜间巡检规则完成研判与资源调度。</textarea>
+      <div class="row">
+        <button onclick="runInspect()">触发 Agent 巡检闭环</button>
+        <button class="warn" onclick="runInspectDuplicate()">连发测试 R03 去重</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. 现场条件注入（资源开关）</h2>
+      <div id="resourceControls"></div>
+    </div>
+  </div>
+
+  <!-- 中栏：双模态预览 + 证据叠加 + Agent 回复与工单流转 -->
+  <div>
+    <div class="card">
+      <h2>室内双模态预览 & 实时几何叠加证据图 <span class="badge" id="datasetBadge">-</span></h2>
+      <div class="img-grid">
+        <div class="img-box"><img id="imgRgb" alt="RGB" /><span>RGB 可见光原图</span></div>
+        <div class="img-box"><img id="imgAux" alt="Depth/IR" /><span>Depth / IR 辅助模态</span></div>
+        <div class="img-box"><img id="imgOverlay" alt="Overlay/Heatmap" /><span>实时叠加证据图 / ACSR热图</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Agent 研判结论与工具链执行结果</h2>
+      <div id="agentReply" style="font-size:13px;line-height:1.6;color:#f8fafc;">点击左侧“触发 Agent 巡检闭环”开始实测...</div>
+      <div id="agentSteps" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>活跃事件与三方协同操作（同步 SQLite）</h2>
+      <div id="eventsBox"></div>
+    </div>
+  </div>
+
+  <!-- 右栏：全链路工具调用审计日志 -->
+  <div>
+    <div class="card">
+      <h2>统计概览（对应大屏指标）</h2>
+      <div id="statsBox" class="row"></div>
+      <div id="floorsBox" class="row"></div>
+    </div>
+    <div class="card">
+      <h2>全链路工具调用审计日志（可追溯）</h2>
+      <div id="logsBox" style="max-height:680px;overflow:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let SAMPLES = [];
+let LAST_STATE = null;
+
+async function fetchJson(url, opts={}) {
+  const r = await fetch(url, opts);
+  return await r.json();
+}
+
+async function init() {
+  const s = await fetchJson('/api/samples');
+  SAMPLES = s.samples || [];
+  const sel = document.getElementById('sampleSelect');
+  sel.innerHTML = SAMPLES.map(x => `<option value="${x.sample_id}">${x.title} [${x.dataset}]</option>`).join('');
+  onSampleChange();
+  await refreshState();
+}
+
+function onSampleChange() {
+  const id = document.getElementById('sampleSelect').value;
+  const s = SAMPLES.find(x => x.sample_id === id);
+  if (!s) return;
+  document.getElementById('simTime').value = s.sim_time;
+  document.getElementById('datasetBadge').textContent = `${s.dataset} · ${s.modality}`;
+  document.getElementById('imgRgb').src = s.rgb_url || '';
+  document.getElementById('imgAux').src = s.aux_url || '';
+  document.getElementById('imgAux').alt = s.has_aux ? 'Depth/IR' : '缺失辅助模态(T03)';
+  document.getElementById('imgOverlay').src = s.heatmap_url || s.rgb_url || '';
+}
+
+async function pingGemini() {
+  document.getElementById('pingOut').textContent = '正在请求 Gemini...';
+  const res = await fetchJson('/api/test/gemini_ping', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      api_key: document.getElementById('geminiKey').value,
+      model: document.getElementById('geminiModel').value
+    })
+  });
+  document.getElementById('pingOut').textContent = JSON.stringify(res, null, 2);
+}
+
+async function runInspect() {
+  const sampleId = document.getElementById('sampleSelect').value;
+  const s = SAMPLES.find(x => x.sample_id === sampleId);
+  document.getElementById('agentReply').textContent = 'Agent 正在调用工具研判中...';
+  const res = await fetchJson('/api/agent/inspect', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      prompt: document.getElementById('promptInput').value,
+      sample_id: sampleId,
+      sim_time: document.getElementById('simTime').value,
+      zone_id: s ? s.zone_id : 'F03-R02',
+      provider: document.getElementById('providerSelect').value,
+      gemini_api_key: document.getElementById('geminiKey').value,
+      gemini_model: document.getElementById('geminiModel').value
+    })
+  });
+  document.getElementById('agentReply').innerHTML = `
+    <div style="margin-bottom:6px;">
+      <span class="badge ok">引擎: ${res.engine_used}</span>
+      <span class="badge">Trace: ${res.trace_id}</span>
+      ${res.event_id ? `<span class="badge warn">事件: ${res.event_id}</span>` : ''}
+      ${res.fallback_reason ? `<div style="color:#fde047;font-size:12px;margin-top:4px;">降级提示: ${res.fallback_reason}</div>` : ''}
+    </div>
+    <div>${(res.reply || '').replace(/\n/g,'<br/>')}</div>
+  `;
+  const steps = res.steps || [];
+  document.getElementById('agentSteps').innerHTML = steps.map((st, i) => `
+    <div class="item">
+      <b>#${i+1} ${st.tool_name}</b> ${st.rule_ids?.length ? `<span class="badge warn">${st.rule_ids.join(',')}</span>` : ''}
+      <div class="mono">OUT: ${JSON.stringify(st.output).slice(0, 260)}</div>
+    </div>
+  `).join('');
+
+  // 若检测产生了叠加证据图则直接展示
+  const detStep = steps.find(x => x.tool_name === 'detect_rgb_x');
+  if (detStep && detStep.output && detStep.output.overlay_url) {
+    document.getElementById('imgOverlay').src = detStep.output.overlay_url + '?t=' + Date.now();
+  }
+  await refreshState();
+}
+
+async function runInspectDuplicate() {
+  await runInspect();
+}
+
+async function toggleResource(resource_id, online, battery, status) {
+  await fetchJson('/api/sim/resource', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({resource_id, online, battery, status})
+  });
+  await refreshState();
+}
+
+async function robotReport(event_id, robot_id) {
+  const res = await fetchJson('/api/robot/report', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({event_id, robot_id})
+  });
+  alert(JSON.stringify(res, null, 2));
+  await refreshState();
+}
+
+async function guardQuickAction(event_id, token, action, comment) {
+  const res = await fetchJson('/api/guard/action', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({event_id, token, action, comment})
+  });
+  alert((res.ok ? '成功: ' : '拦截: ') + JSON.stringify(res, null, 2));
+  await refreshState();
+}
+
+async function resetDb() {
+  await fetchJson('/api/sim/reset', {method:'POST'});
+  await refreshState();
+}
+
+async function refreshState() {
+  const st = await fetchJson('/api/state');
+  LAST_STATE = st;
+  document.getElementById('lanUrl').textContent = `http://${st.lan_ip}:8000`;
+  const acsr = st.runtime.acsr;
+  const acsrB = document.getElementById('acsrBadge');
+  acsrB.className = 'badge ' + (acsr.online_acsr_ready ? 'ok' : 'warn');
+  acsrB.textContent = acsr.online_acsr_ready ? 'ACSR 在线推理就绪' : `模式: ${st.runtime.inference_mode} (待挂载ACSR权重)`;
+
+  const gemB = document.getElementById('geminiBadge');
+  gemB.className = 'badge ' + (st.runtime.gemini_key_configured ? 'ok' : 'warn');
+  gemB.textContent = st.runtime.gemini_key_configured ? `Gemini(${st.runtime.gemini_model}) 已配置` : 'Gemini Key 未配置(.env/页面可填)';
+
+  document.getElementById('statsBox').innerHTML = `
+    <span class="badge">总事件: ${st.stats.total_events}</span>
+    <span class="badge warn">活跃告警: ${st.stats.active_alerts}</span>
+    <span class="badge ok">已闭环: ${st.stats.closed_events} (${st.stats.closure_rate}%)</span>
+  `;
+  document.getElementById('floorsBox').innerHTML = st.floor_summary.map(f => {
+    const cls = f.status === 'abnormal' ? 'err' : (f.status === 'warning' ? 'warn' : 'ok');
+    return `<span class="badge ${cls}">${f.floor}: ${f.status}(${f.active_alerts})</span>`;
+  }).join('');
+
+  // 资源控制面板
+  const ctrls = st.resources.filter(r => r.resource_type !== 'camera').map(r => `
+    <div class="item">
+      <div><b>${r.resource_id} ${r.name}</b> · ${r.floor} · 电量 ${r.battery}% · <span class="badge ${r.online ? (r.status==='IDLE'?'ok':'warn') : 'err'}">${r.online ? r.status : 'OFFLINE'}</span></div>
+      <div class="row">
+        <button class="ok" onclick="toggleResource('${r.resource_id}', 1, 85, 'IDLE')">在线空闲(85%)</button>
+        <button class="danger" onclick="toggleResource('${r.resource_id}', 0, ${r.battery}, 'OFFLINE')">设为离线</button>
+        ${r.resource_type==='robot' ? `<button class="warn" onclick="toggleResource('${r.resource_id}', 1, 15, 'IDLE')">低电量15%</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('resourceControls').innerHTML = ctrls;
+
+  // 活跃事件
+  document.getElementById('eventsBox').innerHTML = st.events.length === 0
+    ? '<div style="color:var(--muted);font-size:13px;">暂无事件记录</div>'
+    : st.events.map(e => `
+      <div class="item">
+        <div>
+          <b>${e.event_id}</b> · ${e.zone_id} (${e.camera_id})
+          <span class="badge ${e.status==='CLOSED'?'ok':'warn'}">${e.status}</span>
+          <span class="badge">${(e.rule_ids||[]).join(',')}</span>
+        </div>
+        <div style="color:var(--muted);margin:4px 0;">模式: ${e.inference_mode} | 证据数: ${(e.evidence||[]).length} | 完整: ${e.evidence_complete ? '是' : '否(R06禁结案)'}</div>
+        <div style="margin:4px 0;">${e.summary}</div>
+        ${e.guard_comment ? `<div style="color:#86efac;">保安意见: ${e.guard_comment} (${e.closed_by || e.guard_id})</div>` : ''}
+        <div class="row">
+          <button class="sec" onclick="robotReport('${e.event_id}','R-01')">模拟R-01回传近景证据</button>
+          <button class="ok" onclick="guardQuickAction('${e.event_id}','guard-token-lina','submit_result','现场核实为课题组加班学生，已登记门禁记录')">保安李娜提交核实</button>
+          <button class="ok" onclick="guardQuickAction('${e.event_id}','guard-token-lina','close','')">授权保安关闭(R07)</button>
+          <button class="danger" onclick="guardQuickAction('${e.event_id}','viewer-token-readonly','close','')">测试未授权关闭(T05拦截)</button>
+        </div>
+      </div>
+    `).join('');
+
+  // 工具日志
+  document.getElementById('logsBox').innerHTML = st.tool_logs.map(l => `
+    <div class="item">
+      <div><b>${l.tool_name}</b> <span class="badge ${l.success?'ok':'err'}">${l.success?'OK':'BLOCKED/ERR'}</span> <span style="color:var(--muted);">${l.created_at}</span></div>
+      <div style="color:#7dd3fc;">Event:${l.event_id || '-'} | Actor:${l.actor} | Rules:${(l.rule_ids_json||'[]')} ${l.before_state||l.after_state ? `| ${l.before_state}→${l.after_state}` : ''}</div>
+      ${l.error_msg ? `<div style="color:#fca5a5;">${l.error_msg}</div>` : ''}
+      <div class="mono">${l.output_summary.slice(0, 220)}</div>
+    </div>
+  `).join('');
+}
+
+init();
+</script>
+</body>
+</html>

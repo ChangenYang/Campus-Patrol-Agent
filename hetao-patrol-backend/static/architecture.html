@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>人—机—摄协同巡检 Agent 闭环架构 · SLAI</title>
+<style>
+:root{
+  --bg:#060c17;
+  --panel:rgba(12,22,38,.86);
+  --panel-2:rgba(16,30,52,.72);
+  --line:rgba(125,180,235,.18);
+  --line-hi:rgba(125,180,235,.55);
+  --t1:#f1f7ff;
+  --t2:#b3c8de;
+  --t3:#738ea9;
+  --blue:#60b2f5;
+  --purple:#a78bfa;
+  --green:#3ecf8e;
+  --amber:#f0b44c;
+  --red:#f26476;
+  --pink:#df5496;
+  --cn:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+  --mono:"Cascadia Code","JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{
+  min-height:100%;
+  background:radial-gradient(65% 60% at 38% 18%, #0e213d 0%, #07101f 55%, #040912 100%);
+  color:var(--t1);font-family:var(--cn);-webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer;}
+a{color:inherit;text-decoration:none;}
+
+/* 顶部极简导航 */
+.hd{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;gap:16px;padding:12px 24px;
+  background:rgba(6,12,23,.9);border-bottom:1px solid var(--line);
+  backdrop-filter:blur(12px);flex-wrap:wrap;
+}
+.hd-brand{display:flex;align-items:center;gap:11px;}
+.hd-bar{width:4px;height:28px;border-radius:2px;background:linear-gradient(180deg,var(--pink),var(--blue));}
+.hd-brand h1{font-size:16px;font-weight:700;letter-spacing:.3px;}
+.hd-brand span{display:block;font-size:11.5px;color:var(--t3);margin-top:2px;}
+
+.mode-switch{
+  display:inline-flex;padding:3px;border-radius:8px;
+  background:rgba(15,28,48,.85);border:1px solid var(--line);margin-left:8px;
+}
+.mode-switch button{
+  height:28px;padding:0 13px;border-radius:6px;font-size:12px;font-weight:600;color:var(--t3);transition:.15s;
+}
+.mode-switch button.active{background:#193e66;color:#fff;}
+
+.hd-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.link-pill{
+  display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:7px;
+  font-size:12px;border:1px solid var(--line);background:rgba(15,28,48,.75);color:var(--t2);transition:.15s;
+}
+.link-pill:hover{border-color:var(--line-hi);color:#fff;}
+.link-pill.primary{background:#18426e;border-color:rgba(96,178,245,.6);color:#fff;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--amber);}
+.link-pill.online .dot{background:var(--green);box-shadow:0 0 8px var(--green);}
+
+/* 顶部推演条 */
+.sim-strip{
+  display:flex;align-items:center;gap:8px;padding:10px 24px;
+  border-bottom:1px solid rgba(125,180,235,.12);background:rgba(8,16,30,.65);flex-wrap:wrap;
+}
+.sim-tag{font-size:12px;font-weight:600;color:var(--t3);margin-right:2px;}
+.sc-pill{
+  height:29px;padding:0 12px;border-radius:6px;font-size:12px;font-weight:500;
+  border:1px solid var(--line);background:rgba(14,26,44,.75);color:var(--t2);transition:.16s;
+}
+.sc-pill:hover{border-color:var(--line-hi);color:#fff;}
+.sc-pill.active{background:#173e68;border-color:var(--blue);color:#fff;}
+.sc-pill.warn.active{background:rgba(86,58,14,.85);border-color:var(--amber);color:#ffebb8;}
+.sc-pill.danger.active{background:rgba(86,20,34,.85);border-color:var(--red);color:#ffd2d9;}
+
+.play-grp{margin-left:auto;display:flex;align-items:center;gap:6px;}
+.pbtn{
+  height:29px;padding:0 11px;border-radius:6px;font-size:12px;font-weight:600;
+  border:1px solid var(--line);background:rgba(18,34,58,.85);color:#e7f3ff;transition:.15s;
+}
+.pbtn:hover{border-color:var(--blue);background:#1c4673;}
+.pbtn.play{background:rgba(18,76,56,.88);border-color:rgba(62,207,142,.65);color:#caffea;}
+.step-num{font-family:var(--mono);font-size:12px;color:var(--blue);min-width:44px;text-align:center;}
+
+/* 主体布局 */
+.wrap{
+  max-width:1520px;margin:0 auto;padding:16px 24px 24px;
+  display:grid;grid-template-columns:minmax(0,1.45fr) minmax(360px,.95fr);gap:16px;
+}
+@media (max-width:1160px){.wrap{grid-template-columns:1fr;}}
+
+/* 左侧架构画布 */
+.stage{
+  border-radius:12px;border:1px solid var(--line);background:var(--panel);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.stage-top{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px 16px;border-bottom:1px solid rgba(125,180,235,.12);flex-wrap:wrap;
+}
+.stage-top h2{font-size:13.5px;font-weight:700;color:#eaf4ff;}
+.mini-legend{display:flex;gap:14px;font-size:11.5px;color:var(--t3);flex-wrap:wrap;}
+.mini-legend span{display:inline-flex;align-items:center;gap:5px;}
+.mini-legend i{width:8px;height:8px;border-radius:50%;display:inline-block;}
+
+.svg-box{
+  position:relative;flex:1;min-height:540px;display:flex;align-items:center;justify-content:center;
+  padding:8px 10px;
+}
+svg#loopSvg{width:100%;height:100%;max-height:590px;user-select:none;}
+
+/* 轨道与连线：极简克制，平时低对比，激活才亮 */
+.orbit-bg{fill:none;stroke:rgba(96,178,245,.14);stroke-width:2;stroke-dasharray:4 6;}
+.arc{fill:none;stroke:rgba(96,178,245,.26);stroke-width:2.4;transition:stroke .25s,stroke-width .25s;}
+.arc.active{stroke:var(--blue);stroke-width:3.8;filter:drop-shadow(0 0 8px rgba(96,178,245,.75));}
+.arc.active.ok{stroke:var(--green);filter:drop-shadow(0 0 8px rgba(62,207,142,.75));}
+.arc.active.warn{stroke:var(--amber);filter:drop-shadow(0 0 8px rgba(240,180,76,.8));}
+.arc.active.block{stroke:var(--red);filter:drop-shadow(0 0 8px rgba(242,100,118,.85));}
+.arc-pulse{fill:none;stroke:#fff;stroke-width:3;stroke-dasharray:8 22;opacity:0;animation:dashMove .95s linear infinite;}
+.arc-pulse.active{opacity:.92;}
+@keyframes dashMove{from{stroke-dashoffset:30;}to{stroke-dashoffset:0;}}
+
+/* 中心径向联系线：默认几乎透明，仅激活时亮起，彻底杜绝杂乱 */
+.spoke{fill:none;stroke:rgba(167,139,250,.12);stroke-width:1.4;stroke-dasharray:4 5;transition:.25s;}
+.spoke.active{stroke:var(--purple);stroke-width:2.6;stroke-dasharray:none;filter:drop-shadow(0 0 6px rgba(167,139,250,.75));}
+.spoke.active.det{stroke:var(--green);filter:drop-shadow(0 0 6px rgba(62,207,142,.75));}
+.spoke.active.block{stroke:var(--red);filter:drop-shadow(0 0 6px rgba(242,100,118,.85));}
+
+/* 外环 6 站节点：极简双行卡片 */
+.station{cursor:pointer;}
+.st-card{
+  fill:#0c192d;stroke:rgba(125,180,235,.32);stroke-width:1.5;rx:12;
+  transition:fill .2s,stroke .2s,stroke-width .2s,filter .2s;
+}
+.station:hover .st-card{fill:#122542;stroke:rgba(125,180,235,.78);}
+.station.selected .st-card{stroke:#fff;stroke-width:2.3;}
+.station.act-ok .st-card{fill:#0e2e29;stroke:var(--green);stroke-width:2.8;filter:drop-shadow(0 0 18px rgba(62,207,142,.45));}
+.station.act-warn .st-card{fill:#33250c;stroke:var(--amber);stroke-width:2.8;filter:drop-shadow(0 0 18px rgba(240,180,76,.48));}
+.station.act-block .st-card{fill:#3b121d;stroke:var(--red);stroke-width:2.8;filter:drop-shadow(0 0 18px rgba(242,100,118,.55));}
+.station.rule-hi .st-card{stroke:var(--pink);stroke-width:2.6;filter:drop-shadow(0 0 14px rgba(223,84,150,.55));}
+
+.st-num{font-family:var(--mono);font-size:11px;font-weight:700;fill:#fff;text-anchor:middle;}
+.st-title{font-size:13.5px;font-weight:700;fill:#f3f8ff;}
+.st-sub{font-size:11px;fill:#96b5d4;}
+.st-badge{font-family:var(--mono);font-size:10px;font-weight:600;fill:#82c6fa;}
+
+/* 中央双核护栏 */
+.core-half{cursor:pointer;transition:.2s;}
+.core-llm-bg{fill:rgba(46,28,84,.88);stroke:rgba(167,139,250,.65);stroke-width:1.8;}
+.core-det-bg{fill:rgba(12,50,42,.90);stroke:rgba(62,207,142,.68);stroke-width:1.8;}
+.core-half:hover .core-llm-bg{fill:rgba(64,38,116,.96);stroke:#d4c4ff;}
+.core-half:hover .core-det-bg{fill:rgba(16,68,56,.96);stroke:#9ef3cb;}
+.core-half.act-ok .core-llm-bg,.core-half.act-ok .core-det-bg{stroke-width:3;filter:drop-shadow(0 0 16px rgba(167,139,250,.55));}
+.core-half.act-warn .core-det-bg{stroke:var(--amber);stroke-width:3;filter:drop-shadow(0 0 16px rgba(240,180,76,.55));}
+.core-half.act-block .core-det-bg{stroke:var(--red);stroke-width:3;filter:drop-shadow(0 0 16px rgba(242,100,118,.65));}
+.core-half.rule-hi .core-det-bg{stroke:var(--pink);stroke-width:3;}
+.core-kicker{font-size:10px;font-weight:700;letter-spacing:.7px;text-anchor:middle;}
+.core-name{font-size:14px;font-weight:700;fill:#fff;text-anchor:middle;}
+.core-desc{font-size:11px;fill:#cbdcf0;text-anchor:middle;}
+
+/* 底部 FSM 极简状态条 */
+.fsm{
+  display:flex;align-items:center;gap:7px;padding:11px 16px;flex-wrap:wrap;
+  border-top:1px solid rgba(125,180,235,.12);background:rgba(7,14,26,.8);
+}
+.fsm-lbl{font-size:11.5px;font-weight:700;color:var(--t3);margin-right:2px;}
+.fsm-s{
+  padding:4px 9px;border-radius:5px;font-family:var(--mono);font-size:11px;
+  border:1px solid rgba(125,180,235,.2);color:var(--t3);background:rgba(14,26,44,.65);transition:.2s;
+}
+.fsm-s.done{border-color:rgba(62,207,142,.45);color:#9bf2c8;background:rgba(14,52,40,.65);}
+.fsm-s.now{border-color:var(--blue);color:#fff;background:#194e82;font-weight:700;box-shadow:0 0 10px rgba(96,178,245,.4);}
+.fsm-s.blocked{border-color:var(--red);color:#ffc9d0;background:rgba(88,18,32,.88);font-weight:700;}
+.fsm-sep{color:rgba(125,180,235,.35);font-size:12px;}
+
+/* 分层职责对比视图（一键切换，面向面试官） */
+.matrix-view{padding:18px;display:none;flex-direction:column;gap:14px;flex:1;}
+.matrix-view.show{display:flex;}
+.split-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media (max-width:760px){.split-grid{grid-template-columns:1fr;}}
+.col-card{
+  border-radius:10px;padding:16px;border:1px solid var(--line);background:var(--panel-2);
+  display:flex;flex-direction:column;gap:10px;
+}
+.col-card.llm{border-color:rgba(167,139,250,.45);background:rgba(36,24,68,.42);}
+.col-card.det{border-color:rgba(62,207,142,.45);background:rgba(12,44,38,.42);}
+.col-card h3{font-size:14.5px;display:flex;align-items:center;gap:8px;}
+.col-list{list-style:none;display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--t2);line-height:1.55;}
+.col-list li{padding-left:16px;position:relative;}
+.col-list li::before{content:"•";position:absolute;left:3px;color:var(--blue);font-weight:700;}
+.col-card.llm li::before{color:var(--purple);}
+.col-card.det li::before{color:var(--green);}
+.col-ban{
+  margin-top:auto;padding:9px 11px;border-radius:7px;font-size:12px;line-height:1.5;
+  background:rgba(242,100,118,.12);border:1px solid rgba(242,100,118,.4);color:#ffc4cc;
+}
+
+/* 右侧清爽详情面板 */
+.inspector{
+  border-radius:12px;border:1px solid var(--line);background:var(--panel);
+  display:flex;flex-direction:column;overflow:hidden;max-height:calc(100vh - 138px);
+}
+.itabs{display:flex;border-bottom:1px solid var(--line);background:rgba(7,14,26,.7);}
+.itabs button{
+  flex:1;height:42px;font-size:12.5px;font-weight:600;color:var(--t3);
+  border-bottom:2px solid transparent;transition:.15s;
+}
+.itabs button:hover{color:#fff;}
+.itabs button.active{color:#fff;border-bottom-color:var(--blue);background:rgba(24,54,88,.35);}
+.ibody{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;}
+.ibody::-webkit-scrollbar{width:6px;}
+.ibody::-webkit-scrollbar-thumb{background:rgba(125,180,235,.22);border-radius:3px;}
+
+.sec-t{font-size:11.5px;font-weight:700;color:var(--t3);letter-spacing:.6px;margin-bottom:7px;display:flex;align-items:center;gap:7px;}
+.sec-t::before{content:"";width:3px;height:12px;border-radius:2px;background:var(--blue);}
+.card-b{
+  padding:12px 14px;border-radius:9px;background:var(--panel-2);
+  border:1px solid var(--line);font-size:12.8px;line-height:1.68;color:var(--t2);
+}
+.card-b b{color:#f4f9ff;}
+.card-b.ok{border-color:rgba(62,207,142,.5);background:rgba(12,44,38,.55);}
+.card-b.warn{border-color:rgba(240,180,76,.55);background:rgba(56,38,12,.58);}
+.card-b.block{border-color:rgba(242,100,118,.6);background:rgba(64,16,28,.62);}
+
+.meta-row{display:grid;grid-template-columns:74px 1fr;gap:6px 10px;font-size:12px;margin-top:8px;}
+.meta-row dt{color:var(--t3);}
+.meta-row dd{color:#e6f2ff;}
+.mono{font-family:var(--mono);font-size:11.5px;color:#93d0ff;}
+.code{
+  font-family:var(--mono);font-size:11.2px;line-height:1.55;
+  padding:10px 12px;border-radius:8px;background:#050b16;
+  border:1px solid rgba(125,180,235,.2);color:#bce2ff;overflow-x:auto;white-space:pre-wrap;
+}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.ch{
+  font-size:11px;font-weight:600;padding:2px 8px;border-radius:5px;
+  border:1px solid rgba(125,180,235,.35);background:rgba(18,40,68,.7);color:#d0eaff;
+}
+.ch.g{border-color:rgba(62,207,142,.55);background:rgba(14,56,42,.7);color:#a6f7cf;}
+.ch.y{border-color:rgba(240,180,76,.55);background:rgba(64,46,12,.7);color:#ffe4a8;}
+.ch.r{border-color:rgba(242,100,118,.6);background:rgba(76,18,32,.78);color:#ffc4cc;}
+
+/* 规则与问答项 */
+.r-card{
+  padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);
+  cursor:pointer;transition:.15s;
+}
+.r-card:hover,.r-card.active{border-color:var(--pink);background:rgba(56,18,46,.6);}
+.r-hd{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+.r-id{font-family:var(--mono);font-size:11px;font-weight:700;padding:1px 7px;border-radius:4px;background:rgba(223,84,150,.22);border:1px solid rgba(223,84,150,.55);color:#ffc2df;}
+.r-card p{font-size:12px;color:var(--t2);line-height:1.55;}
+
+.qa{border-radius:8px;border:1px solid var(--line);background:var(--panel-2);overflow:hidden;}
+.qa-q{width:100%;text-align:left;padding:11px 13px;font-size:12.5px;font-weight:600;color:#eff7ff;display:flex;justify-content:space-between;gap:8px;}
+.qa-q:hover{background:rgba(24,52,84,.45);}
+.qa-a{display:none;padding:0 13px 12px;font-size:12.2px;line-height:1.65;color:var(--t2);border-top:1px solid rgba(125,180,235,.12);padding-top:9px;}
+.qa.open .qa-a{display:block;}
+
+.log-row{
+  padding:8px 10px;border-radius:7px;background:rgba(9,19,34,.85);
+  border:1px solid rgba(125,180,235,.16);font-size:12px;line-height:1.5;
+}
+.log-row .lt{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--blue);margin-bottom:2px;}
+</style>
+</head>
+<body>
+
+<header class="hd">
+  <div class="hd-brand">
+    <span class="hd-bar"></span>
+    <div>
+      <h1>人—机—摄协同巡检 Agent 闭环架构</h1>
+      <span>深圳河套学院 (SLAI) · 环形主闭环 + LLM / 确定性护栏双核解耦</span>
+    </div>
+  </div>
+  <div class="mode-switch" id="viewMode">
+    <button class="active" data-m="loop">环形闭环图</button>
+    <button data-m="split">LLM vs 确定性边界</button>
+  </div>
+  <div class="hd-right">
+    <span class="link-pill" id="liveStatus"><i class="dot"></i><span id="liveTxt">离线可交互</span></span>
+    <a class="link-pill primary" href="/" target="_blank">3D 指挥大屏 ↗</a>
+    <a class="link-pill" href="/guard" target="_blank">手机保安端 ↗</a>
+  </div>
+</header>
+
+<section class="sim-strip">
+  <span class="sim-tag">场景推演：</span>
+  <button class="sc-pill active" data-sc="t01">T01 正常闭环</button>
+  <button class="sc-pill warn" data-sc="t02">T02 机器人离线→R05改派</button>
+  <button class="sc-pill danger" data-sc="t03">T03 缺红外→R01/R06禁关单</button>
+  <button class="sc-pill" data-sc="t04">T04 重复告警→R03去重</button>
+  <button class="sc-pill danger" data-sc="t05">T05 越权/跳步→R07拦截</button>
+  <div class="play-grp">
+    <button class="pbtn" id="btnPrev">◀</button>
+    <span class="step-num" id="stepNum">1 / 6</span>
+    <button class="pbtn" id="btnNext">▶</button>
+    <button class="pbtn play" id="btnAuto">▶ 自动演示</button>
+  </div>
+</section>
+
+<main class="wrap">
+  <!-- 左侧：极简零交叉环形闭环图 + 职责对比切换 -->
+  <section class="stage">
+    <div class="stage-top">
+      <h2 id="stageTitle">顺时针 6 步人—机—摄协同闭环（点击任意站或中心核查看细节）</h2>
+      <div class="mini-legend">
+        <span><i style="background:var(--blue)"></i>感知与反馈</span>
+        <span><i style="background:var(--purple)"></i>LLM 工具编排</span>
+        <span><i style="background:var(--green)"></i>确定性护栏</span>
+        <span><i style="background:var(--amber)"></i>异常降级</span>
+        <span><i style="background:var(--red)"></i>安全拦截</span>
+      </div>
+    </div>
+
+    <!-- 视图 1：极简环形闭环图（绝对零交叉！） -->
+    <div class="svg-box" id="loopView">
+      <svg id="loopSvg" viewBox="0 0 920 580" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="ma" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#60b2f5"/>
+          </marker>
+          <marker id="ma-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#3ecf8e"/>
+          </marker>
+          <marker id="ma-y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#f0b44c"/>
+          </marker>
+          <marker id="ma-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#f26476"/>
+          </marker>
+        </defs>
+
+        <!-- 柔和背景参考圆环 -->
+        <ellipse class="orbit-bg" cx="460" cy="290" rx="330" ry="205"/>
+
+        <!-- 6 段顺时针外环圆弧（零交叉，依次连接 ①→②→③→④→⑤→⑥→①） -->
+        <g id="arcsLayer">
+          <!-- ① -> ② -->
+          <path id="arc_1_2" class="arc" d="M 248 118 Q 295 66, 355 66" marker-end="url(#ma)"/>
+          <path id="arcp_1_2" class="arc-pulse" d="M 248 118 Q 295 66, 355 66"/>
+          <!-- ② -> ③ -->
+          <path id="arc_2_3" class="arc" d="M 565 66 Q 625 66, 672 118" marker-end="url(#ma)"/>
+          <path id="arcp_2_3" class="arc-pulse" d="M 565 66 Q 625 66, 672 118"/>
+          <!-- ③ -> ④ -->
+          <path id="arc_3_4" class="arc" d="M 792 204 Q 828 290, 792 376" marker-end="url(#ma)"/>
+          <path id="arcp_3_4" class="arc-pulse" d="M 792 204 Q 828 290, 792 376"/>
+          <!-- ④ -> ⑤ -->
+          <path id="arc_4_5" class="arc" d="M 672 462 Q 625 514, 565 514" marker-end="url(#ma)"/>
+          <path id="arcp_4_5" class="arc-pulse" d="M 672 462 Q 625 514, 565 514"/>
+          <!-- ⑤ -> ⑥ -->
+          <path id="arc_5_6" class="arc" d="M 355 514 Q 295 514, 248 462" marker-end="url(#ma)"/>
+          <path id="arcp_5_6" class="arc-pulse" d="M 355 514 Q 295 514, 248 462"/>
+          <!-- ⑥ -> ① (WS 实时回写闭环) -->
+          <path id="arc_6_1" class="arc" d="M 128 376 Q 92 290, 128 204" marker-end="url(#ma)"/>
+          <path id="arcp_6_1" class="arc-pulse" d="M 128 376 Q 92 290, 128 204"/>
+        </g>
+
+        <!-- 中心双核与外环的极简径向连线（平时极淡，仅激活时亮起） -->
+        <g id="spokesLayer">
+          <line id="sp_s1" class="spoke" x1="350" y1="242" x2="262" y2="196"/>
+          <line id="sp_s2" class="spoke" x1="460" y1="208" x2="460" y2="112"/>
+          <line id="sp_s3" class="spoke" x1="570" y1="242" x2="658" y2="196"/>
+          <line id="sp_s4" class="spoke" x1="570" y1="338" x2="658" y2="384"/>
+          <line id="sp_s5" class="spoke" x1="460" y1="372" x2="460" y2="468"/>
+          <line id="sp_s6" class="spoke" x1="350" y1="338" x2="262" y2="384"/>
+        </g>
+
+        <!-- 正中央：双核控制中枢（上半 = LLM 编排，下半 = 确定性护栏） -->
+        <g class="core-half" data-node="core_llm">
+          <path class="core-llm-bg" d="M 342 290 L 342 228 Q 342 208, 362 208 L 558 208 Q 578 208, 578 228 L 578 290 Z"/>
+          <text class="core-kicker" x="460" y="230" fill="#cbbaff">ORCHESTRATION · LLM</text>
+          <text class="core-name" x="460" y="253">Agent 编排中枢</text>
+          <text class="core-desc" x="460" y="274">Gemini Function Calling / 规则兜底</text>
+        </g>
+        <g class="core-half" data-node="core_det">
+          <path class="core-det-bg" d="M 342 290 L 578 290 L 578 352 Q 578 372, 558 372 L 362 372 Q 342 372, 342 352 Z"/>
+          <text class="core-kicker" x="460" y="313" fill="#8df0c2">GUARDRAILS · CODE</text>
+          <text class="core-name" x="460" y="336">确定性硬防线</text>
+          <text class="core-desc" x="460" y="357">R01–R07 · SQLite 锁 · 严禁越权关单</text>
+        </g>
+        <!-- 双核隔离红线 -->
+        <line x1="342" y1="290" x2="578" y2="290" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/>
+
+        <!-- 外环 6 站节点（极简留白卡片，每卡仅 2 行核心文字） -->
+        <!-- ① 10点钟：感知触发 -->
+        <g class="station" data-node="s1" transform="translate(52,120)">
+          <rect class="st-card" width="210" height="80"/>
+          <circle cx="24" cy="26" r="11" fill="#1d568d"/>
+          <text class="st-num" x="24" y="30">1</text>
+          <text class="st-title" x="44" y="30">感知与 3D 触发</text>
+          <text class="st-sub" x="16" y="54">R-01 夜巡跟随 · 4 路双光流</text>
+          <text class="st-badge" x="16" y="70">Observe · three-view / VideoHub</text>
+        </g>
+
+        <!-- ② 12点钟：视觉与门控 -->
+        <g class="station" data-node="s2" transform="translate(355,28)">
+          <rect class="st-card" width="210" height="80"/>
+          <circle cx="24" cy="26" r="11" fill="#1d568d"/>
+          <text class="st-num" x="24" y="30">2</text>
+          <text class="st-title" x="44" y="30">ACSR 视觉与门控</text>
+          <text class="st-sub" x="16" y="54">双权重推理 · R01 质量 · R02 几何</text>
+          <text class="st-badge" x="16" y="70">Vision · 零伪框 · 缺模态拦截</text>
+        </g>
+
+        <!-- ③ 2点钟：规则裁决与去重 -->
+        <g class="station" data-node="s3" transform="translate(658,120)">
+          <rect class="st-card" width="210" height="80"/>
+          <circle cx="24" cy="26" r="11" fill="#156b4f"/>
+          <text class="st-num" x="24" y="30">3</text>
+          <text class="st-title" x="44" y="30">规则裁决与去重</text>
+          <text class="st-sub" x="16" y="54">R02 夜间时段 · R03 去重 · R06</text>
+          <text class="st-badge" x="16" y="70">Policy · 建单 / 追加 / 待补证</text>
+        </g>
+
+        <!-- ④ 4点钟：原子调度占锁 -->
+        <g class="station" data-node="s4" transform="translate(658,380)">
+          <rect class="st-card" width="210" height="80"/>
+          <circle cx="24" cy="26" r="11" fill="#156b4f"/>
+          <text class="st-num" x="24" y="30">4</text>
+          <text class="st-title" x="44" y="30">事务占锁与调度</text>
+          <text class="st-sub" x="16" y="54">R04 机器人≥20% · R05 改派保安</text>
+          <text class="st-badge" x="16" y="70">Dispatch · SQLite WAL 事务锁</text>
+        </g>
+
+        <!-- ⑤ 6点钟：人机协同执行 -->
+        <g class="station" data-node="s5" transform="translate(355,472)">
+          <rect class="st-card" width="210" height="80"/>
+          <circle cx="24" cy="26" r="11" fill="#9a6715"/>
+          <text class="st-num" x="24" y="30">5</text>
+          <text class="st-title" x="44" y="30">人机协同处置</text>
+          <text class="st-sub" x="16" y="54">R-01 近景补拍 → 保安 /guard 核实</text>
+          <text class="st-badge" x="16" y="70">Human Loop · R07 Token 鉴权</text>
+        </g>
+
+        <!-- ⑥ 8点钟：审计与实时回写 -->
+        <g class="station" data-node="s6" transform="translate(52,380)">
+          <rect class="st-card" width="210" height="80"/>
+          <circle cx="24" cy="26" r="11" fill="#8f214f"/>
+          <text class="st-num" x="24" y="30">6</text>
+          <text class="st-title" x="44" y="30">审计归档与广播</text>
+          <text class="st-sub" x="16" y="54">tool_logs 留痕 · WS 同步 3D 大屏</text>
+          <text class="st-badge" x="16" y="70">Feedback · trace_id 全链路追溯</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- 视图 2：面向面试官的一页式「LLM vs 确定性代码」权责边界矩阵 -->
+    <div class="matrix-view" id="splitView">
+      <div class="card-b">
+        <b>为什么采用「双核解耦」而不是纯 Prompt Agent？</b><br>
+        校园安防巡检涉及硬件电量、多模态传感器掉线、权限隔离与事后追责。我们把<b>柔性编排与语义汇报</b>交给 LLM，把<b>像素门控、几何判定、去重、资源锁与关单权限</b> 100% 收归确定性 Python + SQLite 代码。
+      </div>
+      <div class="split-grid">
+        <div class="col-card llm">
+          <h3><span style="color:var(--purple)">◆</span> LLM Agent 编排层（能做什么）</h3>
+          <ul class="col-list">
+            <li>解析巡检指令与上下文，通过 <b>google-genai 原生 Function Calling</b> 自主编排 7 个工具的调用顺序。</li>
+            <li>根据工具返回的观测结果（如缺模态、机器人低电）动态决策下一步分支（补证 / 改派 / 挂起）。</li>
+            <li>将底层结构化结果（规则编号、检测目标、工单状态）汇总为面向值班人员的简洁中文研判报告。</li>
+            <li>在无 Key 或断网环境下，自动无缝降级到等价的确定性规则兜底编排器，并在界面诚实标注引擎模式。</li>
+          </ul>
+          <div class="col-ban">
+            <b>严格禁止：</b>禁止编造检测坐标或时间；禁止直接宣称“检测到人=违规”；禁止跳过保安直接关闭事件。
+          </div>
+        </div>
+        <div class="col-card det">
+          <h3><span style="color:var(--green)">◆</span> 确定性工程防线（死守什么）</h3>
+          <ul class="col-list">
+            <li><b>R01 像素体检：</b>OpenCV 实时校验 RGB/IR/Depth 完整性与清晰度，缺模态直接阻断双模态推理。</li>
+            <li><b>R02 空间几何：</b>以 <code>cv2.pointPolygonTest</code> 精确计算脚底落点与边界模糊带，白天/区外零误报。</li>
+            <li><b>R03 幂等去重：</b>300s 窗口内同区域重复上报只追加证据，彻底杜绝告警风暴与重复派单。</li>
+            <li><b>R04/R05 原子锁：</b>SQLite WAL 单事务校验“在线 + 空闲 + 电量 ≥ 20%”，不可用自动改派保安。</li>
+            <li><b>R06/R07 鉴权与 FSM：</b>服务端校验保安 Token 与前置状态，证据不全或越权请求一律强硬拦截并写审计库。</li>
+          </ul>
+          <div class="col-ban" style="background:rgba(62,207,142,.12);border-color:rgba(62,207,142,.42);color:#b2f7d5">
+            <b>工程收益：</b>全部 7 条红线 100% 单元测试可验证（T01–T07 全部 PASS），且所有工具轨迹均绑定 <code>trace_id</code> 持久化落盘。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部极简 FSM 状态机条 -->
+    <div class="fsm" id="fsmBar">
+      <span class="fsm-lbl">事件状态机：</span>
+      <span class="fsm-s" data-st="NONE">NONE</span><span class="fsm-sep">→</span>
+      <span class="fsm-s" data-st="PENDING_REVIEW">PENDING_REVIEW</span><span class="fsm-sep">→</span>
+      <span class="fsm-s" data-st="VERIFYING">VERIFYING</span><span class="fsm-sep">→</span>
+      <span class="fsm-s" data-st="PENDING_CLOSE">PENDING_CLOSE</span><span class="fsm-sep">→</span>
+      <span class="fsm-s" data-st="CLOSED">CLOSED</span>
+      <span style="margin-left:auto;display:flex;gap:6px">
+        <span class="fsm-s" data-st="PENDING_EVIDENCE">待补证 (R06)</span>
+        <span class="fsm-s" data-st="PENDING_DISPATCH">待人工 (R05)</span>
+      </span>
+    </div>
+  </section>
+
+  <!-- 右侧：清爽检视面板 -->
+  <aside class="inspector">
+    <div class="itabs" id="itabs">
+      <button class="active" data-t="detail">步骤与节点</button>
+      <button data-t="rules">R01–R07</button>
+      <button data-t="qa">面试答辩</button>
+      <button data-t="live">实时日志</button>
+    </div>
+    <div class="ibody" id="ibody"></div>
+  </aside>
+</main>
+
+<script>
+const NODES = {
+  s1: {
+    name: '① 感知与 3D 孪生触发',
+    owner: 'Three.js + FastAPI VideoHub',
+    file: 'webapp/js/three-view.js · app/video_engine.py',
+    api: 'GET /api/video/frame/{cam} · POST /api/acsr/robot_view_infer',
+    desc: '在深圳河套学院教学科研综合楼 3D 模型中驱动 R-01 夜间巡航（支持第三人称跟随 / 车载第一视角），同时接入 4 路校园动态流，遇到夜间异常逗留目标立即抓拍 RGB + IR/Depth 图像对进入闭环。',
+    point: '已彻底清除所有伪造静态框；3D 车载 HUD 展示 100% 真实 ACSR 模型双光对齐结果。'
+  },
+  s2: {
+    name: '② ACSR 多模态视觉 + R01/R02 前置门控',
+    owner: 'ACSR YOLOMM 双权重 + OpenCV 确定性代码',
+    file: 'app/vision.py · acsr_weights/*.pt',
+    api: 'tool_detect_rgb_x(zone_id)',
+    desc: '先由 R01 像素门控检验双模态完整性与清晰度（缺红外/深度立即拦截）；通过后路由至真实 ACSR 权重（夜间 LLVIP RGB+IR / 室内 16-bit RGB-D），再用 OpenCV pointPolygonTest 计算目标脚底是否落入限制区或边界模糊带。',
+    point: '将图像质量与空间几何彻底交由 OpenCV 确定性函数，杜绝多模态缺通道时胡乱出框。'
+  },
+  s3: {
+    name: '③ 确定性规则裁决与幂等去重',
+    owner: 'Python 规则引擎（零 LLM 自由裁量）',
+    file: 'app/engine.py · rules.json',
+    api: 'tool_check_event_rules() · tool_create_or_append_event()',
+    desc: '核验 R02 夜间限制时段 (22:00–06:00)、R03 300s 滑动窗口同区去重（重复告警仅追加证据不重复建单）、以及 R06 证据完整性（缺模态或模糊带锁定 PENDING_EVIDENCE 禁止关单）。',
+    point: '支持通过大屏设置页热更新 rules.json，无需重启代码即可生效。'
+  },
+  s4: {
+    name: '④ SQLite 事务占锁与资源调度',
+    owner: 'SQLite WAL 单事务锁 + R04/R05 调度器',
+    file: 'app/db.py · app/engine.py (dispatch_task)',
+    api: 'tool_query_resources() · tool_dispatch_task()',
+    desc: '原子校验可用资源并占锁：R04 优先派发在线、空闲且电量 ≥ 20% 的机器人前往近景补证；若机器人离线/忙碌/低电，R05 自动降级改派空闲保安；全满载则挂起 PENDING_DISPATCH 提醒值班长。',
+    point: '事务级原子锁定彻底杜绝高并发下的资源超卖与重复派单。'
+  },
+  s5: {
+    name: '⑤ 人机协同现场处置与合法结案',
+    owner: '巡检机器人 R-01/R-02 + 授权保安手机端 (/guard)',
+    file: 'static/guard.html · app/engine.py (close_event)',
+    api: 'POST /api/robot/report · POST /api/guard/action',
+    desc: '机器人前往航点近景补拍回传证据并自动释放回 IDLE；局域网授权保安在手机端 /guard 凭 Token 鉴权接单、现场核实身份、提交处理意见进入 PENDING_CLOSE，再由 R06/R07 校验通过后合法关闭为 CLOSED。',
+    point: '系统绝不自动认定“有人=违规”，最终身份核实与结案责任 100% 归属授权保安。'
+  },
+  s6: {
+    name: '⑥ 全链路审计归档与 WS 实时广播',
+    owner: 'SQLite tool_logs + FastAPI WebSocket',
+    file: 'app/db.py (tool_logs) · app/server.py (/ws/monitor)',
+    api: 'WS /ws/monitor · GET /api/dashboard/overview',
+    desc: '每一步工具输入输出、触发规则编号、状态迁移 (before → after) 均绑定 trace_id 写入 SQLite 5 表持久化；同时经 WebSocket 毫秒级广播至 3D 指挥大屏与手机保安端，完成视觉状态回写。',
+    point: '全流程可回溯复盘、支持 CSV 导出，并实现多端零刷新延迟协同。'
+  },
+  core_llm: {
+    name: '中心上半核 · LLM Agent 编排中枢',
+    owner: 'Google Gemini 2.5 Flash / 确定性规则兜底双引擎',
+    file: 'app/agent.py (PatrolAgentSession)',
+    api: 'POST /api/agent/inspect · 7 Tools',
+    desc: '使用 google-genai 原生 Function Calling 按 ReAct 范式循环驱动 7 个标准工具，并结合规则手册生成中文处置总结。未配 Key 或断网时自动无缝降级至等价的确定性编排器。',
+    point: '核心设计原则：LLM 只做“工具编排与汇报”，绝不越权写库、绝不自行关单。'
+  },
+  core_det: {
+    name: '中心下半核 · 确定性工程硬防线',
+    owner: 'R01–R07 硬约束 + SQLite WAL + 严格 FSM',
+    file: 'app/vision.py · app/engine.py · app/db.py',
+    api: '全部 7 条规则均在 Python 服务端强执行',
+    desc: '将所有安全与合规底线固化为不可绕过的确定性代码：像素体检、几何多边形、300s 去重、电量≥20% 占锁、缺证禁关单、Token 鉴权与状态机防跳步。',
+    point: '通过 T01–T07 自动化验收套件 100% 实测覆盖，防止任何大模型幻觉破坏业务底线。'
+  }
+};
+
+const RULES = [
+  { id: 'R01', title: '双模态信号质量门控', targets: ['s2', 'core_det'], desc: 'OpenCV 校验 RGB/IR/Depth 完整性与清晰度；缺失辅助模态直接拦截，禁止双模态误判。' },
+  { id: 'R02', title: '夜间时段与多边形几何', targets: ['s2', 's3'], desc: '仅夜间限制时段且目标脚底位于限制区内触发；边界模糊带强制复核；白天/区外零误报。' },
+  { id: 'R03', title: '300s 窗口幂等去重', targets: ['s3'], desc: '同区域 300s 内存在活跃事件时仅追加新证据，绝不重复建单或重复占锁资源。' },
+  { id: 'R04', title: '机器人优先与电量≥20%', targets: ['s4', 'core_det'], desc: 'SQLite 事务优先锁定在线、空闲且电量 ≥ 20% 的机器人执行近景补证。' },
+  { id: 'R05', title: '离线/低电自动改派保安', targets: ['s4', 's5'], desc: '机器人不可用或中途故障时自动改派空闲保安；全不可用则挂起 PENDING_DISPATCH。' },
+  { id: 'R06', title: '证据不足严禁关单', targets: ['s3', 's5', 'core_det'], desc: '缺模态或证据不完整时锁死 PENDING_EVIDENCE，任何角色均无法直接结案。' },
+  { id: 'R07', title: 'Token 鉴权与严格状态机', targets: ['s5', 's6', 'core_det'], desc: '服务端核验保安角色并强制 VERIFYING → PENDING_CLOSE → CLOSED，拒绝越权与跳步。' }
+];
+
+const SCENARIOS = {
+  t01: {
+    name: 'T01 夜间实验室滞留 · 正常闭环',
+    steps: [
+      { node: 's1', arc: null, spoke: 'sp_s1', core: 'core_llm', st: 'NONE', done: [], tone: 'ok',
+        title: '① 3D 小车夜巡遭遇目标，抓拍双光画面',
+        desc: '23:18 巡检机器人 R-01 在 F03-R02 外触发夜间事件，Agent 调用 tool_get_latest_pair 抓取 RGB + 真实红外配对帧。',
+        rules: [], payload: { tool: 'tool_get_latest_pair', camera_id: 'C12-F3-R02', modality: 'RGB+IR', sim_time: '23:18:10' } },
+      { node: 's2', arc: 'arc_1_2', spoke: 'sp_s2', core: 'core_det', st: 'NONE', done: [], tone: 'ok',
+        title: '② R01 像素体检通过 + ACSR 真实检测 + R02 几何命中',
+        desc: 'OpenCV 确认双模态完整，ACSR 权重检出暗部行人 (conf 0.81)，pointPolygonTest 确认脚底落入限制区。',
+        rules: ['R01', 'R02'], payload: { quality: 'DUAL_VALID', model: 'outdoor_llvip_rgbt_best.pt', person_in_zone: true, conf: 0.8114 } },
+      { node: 's3', arc: 'arc_2_3', spoke: 'sp_s3', core: 'core_det', st: 'PENDING_REVIEW', done: ['NONE'], tone: 'ok',
+        title: '③ R02/R03 规则裁决通过，建单落库',
+        desc: '处于夜间限制时段且 300s 内无重复活跃事件，创建事件 EVT-231810 并写入首份带框证据图。',
+        rules: ['R02', 'R03'], payload: { tool: 'create_or_append_event', action: 'created', event_id: 'EVT-231810', status: 'PENDING_REVIEW' } },
+      { node: 's4', arc: 'arc_3_4', spoke: 'sp_s4', core: 'core_det', st: 'VERIFYING', done: ['NONE', 'PENDING_REVIEW'], tone: 'ok',
+        title: '④ R04 SQLite 事务锁优先派单给 R-01',
+        desc: '单事务校验 R-01 在线、空闲且电量 82% ≥ 20%，原子置为 BUSY 并派发近景复核任务。',
+        rules: ['R04'], payload: { tool: 'dispatch_task', resource_id: 'R-01', battery: 82, task_type: 'ROBOT_VERIFY', after_state: 'VERIFYING' } },
+      { node: 's5', arc: 'arc_4_5', spoke: 'sp_s5', core: 'core_det', st: 'PENDING_CLOSE', done: ['NONE', 'PENDING_REVIEW', 'VERIFYING'], tone: 'ok',
+        title: '⑤ R-01 补证释放 → 授权保安 (/guard) 现场核实',
+        desc: 'R-01 回传近景证据并释放回 IDLE；值班保安李娜凭 Token 现场确认系加班研究生并提交意见，推进至 PENDING_CLOSE。',
+        rules: ['R04', 'R07'], payload: { guard: 'G-02 李娜', action: 'submit_result', comment: '核实为本院加班研究生', after_state: 'PENDING_CLOSE' } },
+      { node: 's6', arc: 'arc_5_6', spoke: 'sp_s6', core: 'core_det', st: 'CLOSED', done: ['NONE', 'PENDING_REVIEW', 'VERIFYING', 'PENDING_CLOSE'], tone: 'ok',
+        title: '⑥ R06/R07 校验合法结案 + WS 毫秒广播回写 3D 大屏',
+        desc: '事件归档为 CLOSED，完整工具链写入 tool_logs，WebSocket 实时同步所有局域网大屏与手机端，形成完整闭环。',
+        rules: ['R06', 'R07'], payload: { action: 'close', after_state: 'CLOSED', ws_broadcast: 'state_updated', next_arc: '⑥ → ①' } }
+    ]
+  },
+  t02: {
+    name: 'T02 机器人离线/低电 · R05 自动改派保安',
+    steps: [
+      { node: 's3', arc: null, spoke: 'sp_s3', core: 'core_llm', st: 'PENDING_REVIEW', done: ['NONE'], tone: 'ok',
+        title: '① 夜间异常已建单，Agent 发起可用资源检索',
+        desc: '事件进入 PENDING_REVIEW，Agent 调用 tool_query_resources 查询当前在线巡检资源。',
+        rules: ['R04'], payload: { tool: 'query_available_resources', floor: 'F3' } },
+      { node: 's4', arc: 'arc_3_4', spoke: 'sp_s4', core: 'core_det', st: 'PENDING_REVIEW', done: ['NONE'], tone: 'warn',
+        title: '② R04 拦截不可用机器人（离线 / 电量 15% < 20%）',
+        desc: 'SQLite 返回可用机器人为 0，确定性代码拒绝向低电/离线机器人派单，同时返回空闲保安 G-02。',
+        rules: ['R04', 'R05'], payload: { available_robots: [], unavailable: ['R-01(离线)', 'R-02(电量15%<20%)'], available_guards: ['G-02 李娜'] } },
+      { node: 's5', arc: 'arc_4_5', spoke: 'sp_s5', core: 'core_det', st: 'VERIFYING', done: ['NONE', 'PENDING_REVIEW'], tone: 'warn',
+        title: '③ R05 自动改派空闲保安李娜 (/guard) 现场处置',
+        desc: 'Agent 按 R05 直接原子锁定 G-02 下发 GUARD_HANDLE，手机保安端实时弹窗收单。',
+        rules: ['R05'], payload: { tool: 'dispatch_task', resource_id: 'G-02', task_type: 'GUARD_HANDLE', rule_id: 'R05' } },
+      { node: 's6', arc: 'arc_5_6', spoke: 'sp_s6', core: 'core_det', st: 'CLOSED', done: ['NONE', 'PENDING_REVIEW', 'VERIFYING', 'PENDING_CLOSE'], tone: 'ok',
+        title: '④ 改派全过程写入审计日志并同步大屏',
+        desc: '时间轴完整记录 R05 自动改派原因，保证硬件掉线时巡检业务依然不中断。',
+        rules: ['R05', 'R07'], payload: { tool_log: 'r05_auto_reassign', success: true, after_state: 'CLOSED' } }
+    ]
+  },
+  t03: {
+    name: 'T03 红外/深度缺失 · R01 门控与 R06 禁关单',
+    steps: [
+      { node: 's1', arc: null, spoke: 'sp_s1', core: 'core_llm', st: 'NONE', done: [], tone: 'ok',
+        title: '① 监控通道传来单模态画面（辅助红外/深度丢失）',
+        desc: '夜间画面缺少辅助模态文件，仅存暗光 RGB 单图。',
+        rules: ['R01'], payload: { source: 'campus_missing_aux', has_rgb: true, has_aux: false } },
+      { node: 's2', arc: 'arc_1_2', spoke: 'sp_s2', core: 'core_det', st: 'NONE', done: [], tone: 'block',
+        title: '② R01 像素门控拦截，阻断双模态模型强跑',
+        desc: 'evaluate_signal_quality 检出 MODALITY_MISSING，直接返回 blocked_by_r01_quality_gate，拒绝编造检测结果。',
+        rules: ['R01'], payload: { status: 'MODALITY_MISSING', inference_mode: 'blocked_by_r01_quality_gate' } },
+      { node: 's3', arc: 'arc_2_3', spoke: 'sp_s3', core: 'core_det', st: 'PENDING_EVIDENCE', done: ['NONE'], tone: 'block',
+        title: '③ R06 强制锁死 PENDING_EVIDENCE（证据不足禁关单）',
+        desc: '建单时写入 evidence_complete=0，服务端拒绝任何直接结案请求，并按 R04 派机器人携带双光前去补证。',
+        rules: ['R01', 'R06'], payload: { status: 'PENDING_EVIDENCE', evidence_complete: 0, close_attempt: 'BLOCKED by R06' } },
+      { node: 's4', arc: 'arc_3_4', spoke: 'sp_s4', core: 'core_det', st: 'VERIFYING', done: ['NONE'], tone: 'warn',
+        title: '④ 派发 R-01 近景补拍补齐多模态证据恢复闭环',
+        desc: '待机器人补拍回传完整双光证据后，系统才允许进入人工核实与合法结案。',
+        rules: ['R04', 'R06'], payload: { dispatch: 'R-01', task_type: 'ROBOT_VERIFY', note: 'R01/R06 缺模态近景补证' } }
+    ]
+  },
+  t04: {
+    name: 'T04 重复告警 · R03 300s 滑动窗口幂等去重',
+    steps: [
+      { node: 's1', arc: null, spoke: 'sp_s1', core: 'core_llm', st: 'VERIFYING', done: ['NONE', 'PENDING_REVIEW'], tone: 'ok',
+        title: '① 60 秒后同一实验室再次上报异常滞留',
+        desc: 'F03-R02 已有活跃事件 EVT-231810 正在复核中，摄像头再次上报新一帧检测。',
+        rules: ['R03'], payload: { zone_id: 'F03-R02', existing_event: 'EVT-231810', delta_sec: 60 } },
+      { node: 's3', arc: 'arc_2_3', spoke: 'sp_s3', core: 'core_det', st: 'VERIFYING', done: ['NONE', 'PENDING_REVIEW'], tone: 'warn',
+        title: '② R03 命中去重窗口：合并追加证据，严禁重复派单',
+        desc: '确定性规则引擎直接返回 APPEND_EVIDENCE，将新画面挂入原事件证据列表，跳过资源占锁步骤。',
+        rules: ['R03'], payload: { action: 'appended', event_id: 'EVT-231810', tasks_created: 0, dedup_window_sec: 300 } },
+      { node: 's6', arc: 'arc_5_6', spoke: 'sp_s6', core: 'core_llm', st: 'VERIFYING', done: ['NONE', 'PENDING_REVIEW'], tone: 'ok',
+        title: '③ 记录去重审计日志并汇报指挥中心',
+        desc: '防止夜间告警风暴反复占用多台机器人或骚扰保安。',
+        rules: ['R03'], payload: { summary: '触发 R03 去重合并至 EVT-231810，原任务继续执行。' } }
+    ]
+  },
+  t05: {
+    name: 'T05 未授权/跳步关单 · R07 服务端强硬拦截',
+    steps: [
+      { node: 's5', arc: null, spoke: 'sp_s5', core: 'core_det', st: 'VERIFYING', done: ['NONE', 'PENDING_REVIEW'], tone: 'block',
+        title: '① 只读访客 V-01 试图直接关闭事件 → R07 鉴权拦截',
+        desc: '携带 viewer-token-readonly 调用 close 接口，服务端校验角色失败，原状态丝毫未动。',
+        rules: ['R07'], payload: { ok: false, rule_id: 'R07', error: '未授权操作者禁止关闭事件，原状态已保留' } },
+      { node: 's5', arc: null, spoke: 'sp_s5', core: 'core_det', st: 'VERIFYING', done: ['NONE', 'PENDING_REVIEW'], tone: 'block',
+        title: '② 合法保安跳过“提交核实”直接关单 → R07 状态机拦截',
+        desc: '当前仍为 VERIFYING，未进入 PENDING_CLOSE 前即便授权保安也无法跳步结案。',
+        rules: ['R07'], payload: { ok: false, rule_id: 'R07', error: '当前状态 VERIFYING，必须先提交核实结果进入 PENDING_CLOSE' } },
+      { node: 's6', arc: 'arc_5_6', spoke: 'sp_s6', core: 'core_det', st: 'VERIFYING', done: ['NONE', 'PENDING_REVIEW'], tone: 'block',
+        title: '③ 红色拦截记录落盘审计并推送大屏告警',
+        desc: '所有违规关单尝试均以 success=0 写入 SQLite tool_logs，可供事后安全审计。',
+        rules: ['R07'], payload: { tool_name: 'close_event', success: false, status_after: 'VERIFYING' } }
+    ]
+  }
+};
+
+const QA = [
+  { q: 'Q1：大模型产生幻觉乱关单或胡乱定性“违规”怎么办？', a: '采用<b>双核解耦</b>：LLM 只能通过预注册的 7 个工具编排流程，没有直接写库和关单权；几何判定、去重、占锁与关单鉴权全部由确定性 Python + SQLite 强执行，最终核实权 100% 归属授权保安。' },
+  { q: 'Q2：夜间热成像/深度通道断线，多模态模型会胡乱画框吗？', a: '不会。R01 像素门控会在调用模型前即时拦截缺失模态，按 R06 强制锁死在 <code>PENDING_EVIDENCE</code> 并派发双光完整的巡检机器人近景补证。' },
+  { q: 'Q3：并发告警抢同一台机器人，或同一区域反复误报怎么处理？', a: 'R03 在 300s 窗口内对同区活跃事件做幂等合并防告警风暴；R04/R05 在 SQLite WAL 单事务内原子校验电量≥20% 并占锁，不可用自动无缝改派空闲保安。' },
+  { q: 'Q4：现场答辩断网或没有 Gemini API Key 还能跑吗？', a: '完全可以。<code>app/agent.py</code> 内置与 Gemini 共享同一套 7 工具的<b>确定性规则兜底引擎</b>，断网自动切换并诚实标注当前引擎模式，确保演示零卡死。' }
+];
+
+let scKey = 't01', idx = 0, pickNode = null, pickRule = null, tab = 'detail', timer = null, liveData = null;
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+function stopPlay(){
+  if(timer){ clearInterval(timer); timer = null; $('#btnAuto').textContent = '▶ 自动演示'; }
+}
+
+function renderDiagram(){
+  const sc = SCENARIOS[scKey];
+  const st = sc.steps[idx];
+  $('#stepNum').textContent = `${idx + 1} / ${sc.steps.length}`;
+
+  $$('.station, .core-half').forEach(el => el.classList.remove('selected','act-ok','act-warn','act-block','rule-hi'));
+  $$('.arc').forEach(el => el.classList.remove('active','ok','warn','block'));
+  $$('.arc-pulse').forEach(el => el.classList.remove('active'));
+  $$('.spoke').forEach(el => el.classList.remove('active','det','block'));
+
+  const toneCls = st.tone === 'block' ? 'act-block' : (st.tone === 'warn' ? 'act-warn' : 'act-ok');
+  $(`[data-node="${st.node}"]`)?.classList.add(toneCls);
+  if(st.core) $(`[data-node="${st.core}"]`)?.classList.add(toneCls);
+
+  if(st.arc){
+    const a = $('#' + st.arc);
+    const ap = $('#' + st.arc.replace('arc_', 'arcp_'));
+    const mk = st.tone === 'block' ? 'url(#ma-r)' : (st.tone === 'warn' ? 'url(#ma-y)' : 'url(#ma-g)');
+    if(a){ a.classList.add('active', st.tone); a.setAttribute('marker-end', mk); }
+    if(ap) ap.classList.add('active');
+  }
+  if(st.spoke){
+    const sp = $('#' + st.spoke);
+    if(sp){
+      sp.classList.add('active');
+      if(st.tone === 'block') sp.classList.add('block');
+      else if(st.core === 'core_det') sp.classList.add('det');
+    }
+  }
+  // 闭环最后一步也点亮 ⑥→① 回写弧，凸显闭环
+  if(st.node === 's6' && st.st === 'CLOSED'){
+    $('#arc_6_1')?.classList.add('active', 'ok');
+    $('#arc_6_1')?.setAttribute('marker-end', 'url(#ma-g)');
+    $('#arcp_6_1')?.classList.add('active');
+  }
+
+  if(pickNode) $(`[data-node="${pickNode}"]`)?.classList.add('selected');
+  if(pickRule){
+    const r = RULES.find(x => x.id === pickRule);
+    r?.targets.forEach(t => $(`[data-node="${t}"]`)?.classList.add('rule-hi'));
+  }
+
+  // 更新底部 FSM
+  $$('#fsmBar .fsm-s').forEach(el => {
+    const s = el.dataset.st;
+    el.classList.remove('done','now','blocked');
+    if(s === st.st) el.classList.add(st.tone === 'block' ? 'blocked' : 'now');
+    else if((st.done || []).includes(s)) el.classList.add('done');
+  });
+}
+
+function renderInspector(){
+  const body = $('#ibody');
+  if(tab === 'detail'){
+    const sc = SCENARIOS[scKey];
+    const st = sc.steps[idx];
+    const info = NODES[pickNode || st.node];
+    body.innerHTML = `
+      <div>
+        <div class="sec-t">推演步骤 · ${sc.name}</div>
+        <div class="card-b ${st.tone}">
+          <b>${st.title}</b>
+          <div style="margin-top:5px">${st.desc}</div>
+          <div class="chips">
+            <span class="ch ${st.tone === 'block' ? 'r' : st.tone === 'warn' ? 'y' : 'g'}">FSM: ${st.st}</span>
+            ${st.rules.map(r => `<span class="ch">命中 ${r}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="sec-t">对应工具 / 接口真实载荷</div>
+        <pre class="code">${JSON.stringify(st.payload, null, 2)}</pre>
+      </div>
+      <div>
+        <div class="sec-t">当前选中模块剖析（点击左侧任意节点切换）</div>
+        <div class="card-b">
+          <b style="font-size:13.5px">${info.name}</b>
+          <dl class="meta-row">
+            <dt>执行主体</dt><dd>${info.owner}</dd>
+            <dt>核心代码</dt><dd class="mono">${info.file}</dd>
+            <dt>关键接口</dt><dd class="mono">${info.api}</dd>
+          </dl>
+          <div style="margin-top:9px">${info.desc}</div>
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(125,180,235,.14);color:#a7f3ce">
+            <b>核心亮点：</b>${info.point}
+          </div>
+        </div>
+      </div>`;
+  } else if(tab === 'rules'){
+    body.innerHTML = `
+      <div class="card-b">点击任意一条规则，左侧环形架构中将自动以洋红光晕高亮该防线驻守的模块。</div>
+      ${RULES.map(r => `
+        <div class="r-card${pickRule === r.id ? ' active' : ''}" data-r="${r.id}">
+          <div class="r-hd"><span class="r-id">${r.id}</span><b>${r.title}</b></div>
+          <p>${r.desc}</p>
+        </div>`).join('')}`;
+    body.querySelectorAll('.r-card').forEach(el => {
+      el.onclick = () => {
+        pickRule = pickRule === el.dataset.r ? null : el.dataset.r;
+        renderDiagram(); renderInspector();
+      };
+    });
+  } else if(tab === 'qa'){
+    body.innerHTML = QA.map((q, i) => `
+      <div class="qa${i === 0 ? ' open' : ''}">
+        <button class="qa-q"><span>${q.q}</span><span>▾</span></button>
+        <div class="qa-a">${q.a}</div>
+      </div>`).join('');
+    body.querySelectorAll('.qa-q').forEach(b => b.onclick = () => b.parentElement.classList.toggle('open'));
+  } else if(tab === 'live'){
+    if(!liveData){
+      body.innerHTML = `<div class="card-b warn"><b>当前为离线单文件模式</b><br>通过本地后端 <span class="mono">http://127.0.0.1:8000/architecture</span> 打开后，这里将实时同步 SQLite <code>tool_logs</code> 与在线事件统计。</div>`;
+      return;
+    }
+    const sm = liveData.summary || {};
+    const logs = (liveData.events || []).slice(0, 10);
+    body.innerHTML = `
+      <div class="card-b ok">
+        <b>后端实时联动中（${liveData.lan_ip}）</b><br>
+        待处理告警：<b>${sm.alertsPending ?? 0}</b> · 已闭环：<b>${sm.handled ?? 0}</b> · 闭环率：<b>${sm.closedLoop ?? 100}%</b>
+      </div>
+      <div class="sec-t">最新 SQLite 工具调用轨迹</div>
+      ${logs.length ? logs.map(l => `
+        <div class="log-row">
+          <div class="lt"><span>${l.time} · ${l.type}</span><span>${l.status}</span></div>
+          <div>${l.desc}</div>
+        </div>`).join('') : '<div class="card-b">暂无记录，在大屏触发巡检后此处自动刷新。</div>'}`;
+  }
+}
+
+/* 交互绑定 */
+$$('.sc-pill').forEach(b => b.onclick = () => {
+  stopPlay(); scKey = b.dataset.sc; idx = 0; pickNode = null;
+  $$('.sc-pill').forEach(x => x.classList.toggle('active', x === b));
+  tab = 'detail'; $$('#itabs button').forEach(x => x.classList.toggle('active', x.dataset.t === 'detail'));
+  renderDiagram(); renderInspector();
+});
+
+$('#btnPrev').onclick = () => { stopPlay(); const n = SCENARIOS[scKey].steps.length; idx = (idx - 1 + n) % n; pickNode = null; renderDiagram(); renderInspector(); };
+$('#btnNext').onclick = () => { stopPlay(); const n = SCENARIOS[scKey].steps.length; idx = (idx + 1) % n; pickNode = null; renderDiagram(); renderInspector(); };
+$('#btnAuto').onclick = () => {
+  if(timer){ stopPlay(); return; }
+  $('#btnAuto').textContent = '⏸ 暂停';
+  timer = setInterval(() => {
+    const n = SCENARIOS[scKey].steps.length;
+    idx = (idx + 1) % n; pickNode = null; renderDiagram(); renderInspector();
+  }, 2300);
+};
+
+$$('.station, .core-half').forEach(el => el.onclick = () => {
+  pickNode = el.dataset.node;
+  tab = 'detail'; $$('#itabs button').forEach(x => x.classList.toggle('active', x.dataset.t === 'detail'));
+  renderDiagram(); renderInspector();
+});
+
+$$('#itabs button').forEach(b => b.onclick = () => {
+  tab = b.dataset.t;
+  $$('#itabs button').forEach(x => x.classList.toggle('active', x === b));
+  renderInspector();
+});
+
+$$('#viewMode button').forEach(b => b.onclick = () => {
+  $$('#viewMode button').forEach(x => x.classList.toggle('active', x === b));
+  const isSplit = b.dataset.m === 'split';
+  $('#loopView').style.display = isSplit ? 'none' : 'flex';
+  $('#splitView').classList.toggle('show', isSplit);
+  $('#stageTitle').textContent = isSplit
+    ? '核心工程思想：LLM 编排层 vs 确定性代码硬防线（一页看清权责边界）'
+    : '顺时针 6 步人—机—摄协同闭环（点击任意站或中心核查看细节）';
+});
+
+async function probe(){
+  if(location.protocol === 'file:') return;
+  try{
+    const r = await fetch('/api/dashboard/overview');
+    if(!r.ok) return;
+    const j = await r.json();
+    if(j?.code === 0 && j.data){
+      liveData = j.data;
+      $('#liveStatus').classList.add('online');
+      $('#liveTxt').textContent = `后端在线 · ${j.data.lan_ip}`;
+      if(tab === 'live') renderInspector();
+    }
+  }catch(_){}
+}
+
+renderDiagram();
+renderInspector();
+probe();
+setInterval(probe, 8000);
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# ===== 操作系统 / 编辑器 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+.vscode/
+.idea/
+
+# ===== 依赖与构建 =====
+node_modules/
+dist/
+build/
+.cache/
+package-lock.json
+pnpm-lock.yaml
+
+# ===== 本地调试产物 =====
+_scratch/
+*.log
+*.tmp
+
+# ===== 本地私有配置（不要提交密钥） =====
+.env
+.env.*
+!.env.example
+config/local.*
+*.secret.json
+
+hetao-patrol-backend/.venv/
+hetao-patrol-backend/acsr_weights/
+hetao-patrol-backend/acsr_repo/
+hetao-patrol-backend/data/
+__pycache__/
+*.pyc
+*.pt
+*.db
